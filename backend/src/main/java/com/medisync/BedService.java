@@ -32,6 +32,16 @@ public class BedService {
     }
 
     @Transactional(readOnly = true)
+    public BedOccupancySummary summary() {
+        long total = repository.count();
+        long available = repository.countByStatus(BedStatus.AVAILABLE);
+        long occupied = repository.countByStatus(BedStatus.OCCUPIED);
+        long maintenance = repository.countByStatus(BedStatus.MAINTENANCE);
+        double rate = total == 0 ? 0.0 : Math.round(occupied * 1000.0 / total) / 10.0;
+        return new BedOccupancySummary(total, available, occupied, maintenance, rate);
+    }
+
+    @Transactional(readOnly = true)
     public Bed getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bed not found"));
