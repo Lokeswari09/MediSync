@@ -22,6 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
 
+    static final int MIN_PASSWORD_LENGTH = 12;
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -31,6 +33,10 @@ public class SecurityConfig {
     UserDetailsService users(
             @Value("${medisync.password}") String password,
             PasswordEncoder passwordEncoder) {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalStateException(
+                "ADMIN_PASSWORD must be at least " + MIN_PASSWORD_LENGTH + " characters long");
+        }
         return new InMemoryUserDetailsManager(
             User.withUsername("admin")
                 .password(passwordEncoder.encode(password))
