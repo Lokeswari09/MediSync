@@ -47,6 +47,15 @@ public class DoctorService {
         return repository.findBySpecialtyIgnoreCase(specialty.trim(), pageable);
     }
 
+    @Transactional(readOnly = true)
+    public DoctorSummary summary() {
+        var bySpecialty = new java.util.LinkedHashMap<String, Long>();
+        for (Object[] row : repository.countBySpecialty()) {
+            bySpecialty.put((String) row[0], (Long) row[1]);
+        }
+        return new DoctorSummary(repository.count(), bySpecialty);
+    }
+
     public Doctor getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
