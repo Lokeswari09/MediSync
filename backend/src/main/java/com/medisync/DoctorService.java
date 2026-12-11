@@ -38,6 +38,15 @@ public class DoctorService {
             term, term, term, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Doctor> bySpecialty(String specialty, Pageable pageable) {
+        if (specialty == null || specialty.isBlank()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Specialty is required");
+        }
+        return repository.findBySpecialtyIgnoreCase(specialty.trim(), pageable);
+    }
+
     public Doctor getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
