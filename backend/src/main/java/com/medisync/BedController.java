@@ -31,6 +31,11 @@ public class BedController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public BedOccupancySummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/{id}")
     public Bed get(@PathVariable Long id) {
         return service.getById(id);
