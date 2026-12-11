@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,7 +14,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "medicines")
+@Table(
+    name = "medicines",
+    indexes = {
+        @Index(name = "idx_medicines_name", columnList = "name"),
+        @Index(name = "idx_medicines_expiry", columnList = "expiry_date")
+    })
 public class Medicine extends BaseEntity {
 
     @Id

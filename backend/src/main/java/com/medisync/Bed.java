@@ -4,12 +4,19 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "beds")
+@Table(
+    name = "beds",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_beds_ward_number",
+        columnNames = {"ward", "bed_number"}),
+    indexes = @Index(name = "idx_beds_status", columnList = "status"))
 public class Bed extends BaseEntity {
 
     @Id
