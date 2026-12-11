@@ -61,6 +61,17 @@ public class MedicineService {
     }
 
     @Transactional(readOnly = true)
+    public MedicineInventorySummary summary() {
+        LocalDate today = LocalDate.now();
+        return new MedicineInventorySummary(
+            repository.count(),
+            repository.countByQuantityLessThanEqual(10),
+            repository.countByExpiryDateBetween(today, today.plusDays(30)),
+            repository.countByExpiryDateBefore(today)
+        );
+    }
+
+    @Transactional(readOnly = true)
     public Medicine getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medicine not found"));
