@@ -35,6 +35,11 @@ public class AppointmentController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public AppointmentSummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/on-date")
     public PageResponse<Appointment> onDate(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -49,8 +54,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/by-status")
-    public PageResponse<Appointment> byStatus(
-            @RequestParam AppointmentStatus status,
+    public PageResponse<Appointment> byStatus(            @RequestParam AppointmentStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "scheduledAt") String sort,

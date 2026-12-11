@@ -52,6 +52,16 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
+    public AppointmentSummary summary() {
+        return new AppointmentSummary(
+            repository.count(),
+            repository.countByStatus(AppointmentStatus.SCHEDULED),
+            repository.countByStatus(AppointmentStatus.COMPLETED),
+            repository.countByStatus(AppointmentStatus.CANCELLED)
+        );
+    }
+
+    @Transactional(readOnly = true)
     public Page<Appointment> upcoming(int days, Pageable pageable) {
         if (days < 1 || days > 90) {
             throw new ResponseStatusException(
