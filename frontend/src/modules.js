@@ -258,5 +258,57 @@ export const modules = [
         "required": true
       }
     ]
+  },
+  {
+    "name": "Prescription",
+    "path": "prescriptions",
+    "fields": [
+      {
+        "name": "patientId",
+        "type": "number",
+        "numeric": true,
+        "options": null,
+        "required": true
+      },
+      {
+        "name": "doctorId",
+        "type": "number",
+        "numeric": true,
+        "options": null,
+        "required": true
+      },
+      {
+        "name": "medication",
+        "type": "text",
+        "numeric": false,
+        "options": null,
+        "required": true
+      },
+      {
+        "name": "dosage",
+        "type": "text",
+        "numeric": false,
+        "options": null,
+        "required": true
+      },
+      {
+        "name": "frequency",
+        "type": "text",
+        "numeric": false,
+        "options": null,
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "numeric": false,
+        "options": [
+          "ACTIVE",
+          "COMPLETED",
+          "CANCELLED"
+        ],
+        "required": true
+      }
+    ]
   }
 ];
