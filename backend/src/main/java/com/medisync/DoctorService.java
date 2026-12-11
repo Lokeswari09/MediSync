@@ -1,0 +1,66 @@
+package com.medisync;
+
+import java.util.List;
+import java.util.Locale;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Business logic for managing doctor profiles.
+ */
+@Service
+public class DoctorService {
+
+    private final DoctorRepository repository;
+
+    public DoctorService(DoctorRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Doctor> listAll() {
+        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    public Doctor getById(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+    }
+
+    @Transactional
+    public Doctor create(Doctor input) {
+        normalize(input);
+        ensureUniqueEmail(input.email, null);
+        input.id = null;
+        return repository.save(input);
+    }
+
+    @Transactional
+    public Doctor update(Long id, Doctor input) {
+        Doctor existing = getById(id);
+        normalize(input);
+        ensureUniqueEmail(input.email, id);
+        existing.name = input.name;
+        existing.specialty = input.specialty;
+        existing.email = input.email;
+        existing.phone = input.phone;
+        return repository.save(existing);
+    }
+
+    private void normalize(Doctor doctor) {
+        doctor.name = doctor.name.trim();
+        doctor.specialty = doctor.specialty.trim();
+        doctor.email = doctor.email.trim().toLowerCase(Locale.ROOT);
+        doctor.phone = doctor.phone.trim();
+    }
+
+    private void ensureUniqueEmail(String email, Long currentId) {
+        repository.findByEmailIgnoreCase(email).ifPresent(other -> {
+            if (currentId == null || !other.id.equals(currentId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Doctor email already exists");
+            }
+        });
+    }
+}
