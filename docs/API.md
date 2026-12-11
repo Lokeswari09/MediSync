@@ -21,6 +21,7 @@ Validation and domain errors use a single envelope:
   "error": "Bad Request",
   "message": "Validation failed",
   "path": "/api/patients",
+  "requestId": "6f3c1a0e-4c4f-4f4c-9a0b-1d2e3f4a5b6c",
   "fieldErrors": {
     "email": "must be a well-formed email address"
   }

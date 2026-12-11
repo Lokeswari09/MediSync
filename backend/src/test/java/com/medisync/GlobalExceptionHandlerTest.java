@@ -67,7 +67,8 @@ class GlobalExceptionHandlerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{broken-json"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("Malformed JSON request"));
+            .andExpect(jsonPath("$.message").value("Malformed JSON request"))
+            .andExpect(jsonPath("$.requestId").isNotEmpty());
     }
 
     @Test
