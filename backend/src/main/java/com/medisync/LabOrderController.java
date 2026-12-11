@@ -51,4 +51,9 @@ public class LabOrderController {
     public LabOrder update(@PathVariable Long id, @Valid @RequestBody LabOrder value) {
         return service.update(id, value);
     }
+
+    @PatchMapping("/{id}/complete")
+    public LabOrder complete(@PathVariable Long id, @Valid @RequestBody LabResultRequest request) {
+        return service.complete(id, request.result());
+    }
 }
