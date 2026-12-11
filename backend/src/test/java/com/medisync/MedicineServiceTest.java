@@ -65,6 +65,41 @@ class MedicineServiceTest {
             .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void adjustsStockUpAndDown() {
+        Medicine medicine = sample();
+        medicine.id = 9L;
+        medicine.quantity = 10;
+        when(repository.findById(9L)).thenReturn(Optional.of(medicine));
+        when(repository.save(any(Medicine.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.adjustStock(9L, 5).quantity).isEqualTo(15);
+
+        medicine.quantity = 10;
+        assertThat(service.adjustStock(9L, -4).quantity).isEqualTo(6);
+    }
+
+    @Test
+    void rejectsStockAdjustmentBelowZero() {
+        Medicine medicine = sample();
+        medicine.id = 9L;
+        medicine.quantity = 3;
+        when(repository.findById(9L)).thenReturn(Optional.of(medicine));
+
+        assertThatThrownBy(() -> service.adjustStock(9L, -4))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void rejectsZeroStockAdjustment() {
+        assertThatThrownBy(() -> service.adjustStock(9L, 0))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     private static Medicine sample() {
         Medicine medicine = new Medicine();
         medicine.name = "Paracetamol";

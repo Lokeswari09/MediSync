@@ -85,4 +85,10 @@ public class MedicineController {
     public Medicine update(@PathVariable Long id, @Valid @RequestBody Medicine value) {
         return service.update(id, value);
     }
+
+    @PatchMapping("/{id}/stock")
+    public Medicine adjustStock(
+            @PathVariable Long id, @Valid @RequestBody StockAdjustment adjustment) {
+        return service.adjustStock(id, adjustment.delta());
+    }
 }
