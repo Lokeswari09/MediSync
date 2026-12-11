@@ -26,11 +26,13 @@ class BaseEntityTest {
         assertThat(saved.createdAt).isNotNull();
         assertThat(saved.updatedAt).isNotNull();
         assertThat(saved.updatedAt).isAfterOrEqualTo(saved.createdAt);
+        assertThat(saved.version).isEqualTo(0L);
 
         saved.phone = "555-0101";
         Patient updated = patientRepository.save(saved);
         assertThat(updated.createdAt).isEqualTo(saved.createdAt);
         assertThat(updated.updatedAt).isAfterOrEqualTo(saved.updatedAt);
+        assertThat(updated.version).isEqualTo(1L);
 
         patientRepository.deleteById(updated.id);
     }
