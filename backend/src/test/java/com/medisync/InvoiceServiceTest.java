@@ -1,0 +1,78 @@
+package com.medisync;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+@ExtendWith(MockitoExtension.class)
+class InvoiceServiceTest {
+
+    @Mock
+    private InvoiceRepository repository;
+    @Mock
+    private PatientRepository patients;
+
+    @InjectMocks
+    private InvoiceService service;
+
+    @Test
+    void createRejectsUnknownPatient() {
+        Invoice invoice = sample();
+        when(patients.existsById(1L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.create(invoice))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void createTrimsDescriptionAndClearsId() {
+        Invoice invoice = sample();
+        invoice.id = 8L;
+        invoice.description = "  Consultation  ";
+        when(patients.existsById(1L)).thenReturn(true);
+        when(repository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Invoice saved = service.create(invoice);
+        assertThat(saved.id).isNull();
+        assertThat(saved.description).isEqualTo("Consultation");
+    }
+
+    @Test
+    void updateCopiesFieldsOntoExistingInvoice() {
+        Invoice existing = sample();
+        existing.id = 4L;
+        Invoice input = sample();
+        input.amount = new BigDecimal("99.00");
+        input.status = InvoiceStatus.PAID;
+        when(repository.findById(4L)).thenReturn(Optional.of(existing));
+        when(patients.existsById(1L)).thenReturn(true);
+        when(repository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Invoice saved = service.update(4L, input);
+        assertThat(saved.id).isEqualTo(4L);
+        assertThat(saved.amount).isEqualByComparingTo("99.00");
+        assertThat(saved.status).isEqualTo(InvoiceStatus.PAID);
+    }
+
+    private static Invoice sample() {
+        Invoice invoice = new Invoice();
+        invoice.patientId = 1L;
+        invoice.description = "Consultation";
+        invoice.amount = new BigDecimal("50.00");
+        invoice.status = InvoiceStatus.UNPAID;
+        return invoice;
+    }
+}

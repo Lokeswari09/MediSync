@@ -1,0 +1,59 @@
+package com.medisync;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Business logic for patient invoices.
+ */
+@Service
+public class InvoiceService {
+
+    private final InvoiceRepository repository;
+    private final PatientRepository patients;
+
+    public InvoiceService(InvoiceRepository repository, PatientRepository patients) {
+        this.repository = repository;
+        this.patients = patients;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Invoice> listAll() {
+        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(readOnly = true)
+    public Invoice getById(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invoice not found"));
+    }
+
+    @Transactional
+    public Invoice create(Invoice input) {
+        validatePatient(input);
+        input.id = null;
+        input.description = input.description.trim();
+        return repository.save(input);
+    }
+
+    @Transactional
+    public Invoice update(Long id, Invoice input) {
+        Invoice existing = getById(id);
+        validatePatient(input);
+        existing.patientId = input.patientId;
+        existing.description = input.description.trim();
+        existing.amount = input.amount;
+        existing.status = input.status;
+        return repository.save(existing);
+    }
+
+    private void validatePatient(Invoice invoice) {
+        if (!patients.existsById(invoice.patientId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
+        }
+    }
+}
