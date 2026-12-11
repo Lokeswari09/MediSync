@@ -1,18 +1,26 @@
 package com.medisync;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.Positive;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -26,6 +34,9 @@ class GlobalExceptionHandlerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private GlobalExceptionHandler handler;
 
     @Test
     void returnsFieldErrorsOnInvalidPatientPayload() throws Exception {
@@ -57,5 +68,27 @@ class GlobalExceptionHandlerTest {
                 .content("{broken-json"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("Malformed JSON request"));
+    }
+
+    @Test
+    void mapsConstraintViolationsToFieldErrors() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        Set<ConstraintViolation<Sample>> violations = validator.validate(new Sample(-1L));
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/samples");
+
+        var response = handler.handleConstraintViolation(
+            new ConstraintViolationException(violations), request);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(response.getBody().fieldErrors()).containsKey("id");
+    }
+
+    private static final class Sample {
+        @Positive
+        private final Long id;
+
+        private Sample(Long id) {
+            this.id = id;
+        }
     }
 }
