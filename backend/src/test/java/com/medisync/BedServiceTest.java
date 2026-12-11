@@ -51,6 +51,34 @@ class BedServiceTest {
     }
 
     @Test
+    void createRejectsDuplicateWardAndBedNumber() {
+        Bed bed = sample();
+        when(repository.existsByWardIgnoreCaseAndBedNumberIgnoreCase("General", "A-1"))
+            .thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(bed))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void updateRejectsBedTakenByAnotherRecord() {
+        Bed existing = sample();
+        existing.id = 7L;
+        Bed input = sample();
+        input.bedNumber = "A-2";
+        when(repository.findById(7L)).thenReturn(Optional.of(existing));
+        when(repository.existsByWardIgnoreCaseAndBedNumberIgnoreCaseAndIdNot(
+            "General", "A-2", 7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.update(7L, input))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
     void getRejectsUnknownBed() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
