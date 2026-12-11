@@ -72,7 +72,14 @@ public class SecurityConfig {
                 .referrerPolicy(rp -> rp.policy(ReferrerPolicy.NO_REFERRER)))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/health", "/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                .requestMatchers(
+                    "/api/health",
+                    "/actuator/health",
+                    "/actuator/health/**",
+                    "/actuator/info",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(basic -> {})
             .build();
