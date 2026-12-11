@@ -59,6 +59,11 @@ public class DoctorController {
         return PageResponse.of(service.bySpecialty(specialty, pageable));
     }
 
+    @GetMapping("/summary")
+    public DoctorSummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/{id}")
     public Doctor get(@PathVariable Long id) {
         return service.getById(id);
