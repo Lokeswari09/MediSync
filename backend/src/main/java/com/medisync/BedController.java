@@ -26,16 +26,9 @@ public class BedController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private void validate(Bed value) {
-        if (!java.util.Set.of("AVAILABLE", "OCCUPIED", "MAINTENANCE").contains(value.status)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status");
-        }
-    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Bed create(@Valid @RequestBody Bed value) {
-        validate(value);
         value.id = null;
         return repository.save(value);
     }
@@ -43,7 +36,6 @@ public class BedController {
     @PutMapping("/{id}")
     public Bed update(@PathVariable Long id, @Valid @RequestBody Bed value) {
         get(id);
-        validate(value);
         value.id = id;
         return repository.save(value);
     }
