@@ -59,6 +59,19 @@ public class PrescriptionController {
         return PageResponse.of(service.byStatus(status, pageable));
     }
 
+    @GetMapping("/doctor/{doctorId}")
+    public PageResponse<Prescription> byDoctor(
+            @PathVariable Long doctorId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "patientId", "medication", "status", "createdAt"), "createdAt");
+        return PageResponse.of(service.byDoctor(doctorId, pageable));
+    }
+
     @GetMapping("/patient/{patientId}")
     public PageResponse<Prescription> byPatient(
             @PathVariable Long patientId,
