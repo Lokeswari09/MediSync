@@ -31,9 +31,13 @@ public class MedicineController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public MedicineInventorySummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/search")
-    public PageResponse<Medicine> search(
-            @RequestParam(defaultValue = "") String q,
+    public PageResponse<Medicine> search(            @RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "id") String sort,
