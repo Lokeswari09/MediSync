@@ -31,6 +31,13 @@ public class DoctorService {
         return repository.findAll(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Doctor> search(String query, Pageable pageable) {
+        String term = query == null ? "" : query.trim();
+        return repository.findByNameContainingIgnoreCaseOrSpecialtyContainingIgnoreCaseOrEmailContainingIgnoreCase(
+            term, term, term, pageable);
+    }
+
     public Doctor getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
