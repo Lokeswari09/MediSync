@@ -31,6 +31,11 @@ public class LabOrderController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public LabOrderSummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/{id}")
     public LabOrder get(@PathVariable Long id) {
         return service.getById(id);

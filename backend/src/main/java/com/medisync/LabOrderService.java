@@ -34,6 +34,15 @@ public class LabOrderService {
     }
 
     @Transactional(readOnly = true)
+    public LabOrderSummary summary() {
+        return new LabOrderSummary(
+            repository.count(),
+            repository.countByStatus(LabOrderStatus.PENDING),
+            repository.countByStatus(LabOrderStatus.COMPLETED)
+        );
+    }
+
+    @Transactional(readOnly = true)
     public LabOrder getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lab order not found"));
