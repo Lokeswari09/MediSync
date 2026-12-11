@@ -52,6 +52,14 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Appointment> byDoctor(Long doctorId, Pageable pageable) {
+        if (!doctors.existsById(doctorId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
+        }
+        return repository.findByDoctorId(doctorId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public AppointmentSummary summary() {
         return new AppointmentSummary(
             repository.count(),
