@@ -41,9 +41,12 @@ public class DashboardService {
             doctors.count(),
             appointments.count(),
             invoices.count(),
+            invoices.countByStatus(InvoiceStatus.UNPAID),
             labOrders.count(),
+            labOrders.countByStatus(LabOrderStatus.PENDING),
             medicines.count(),
-            beds.count()
+            beds.count(),
+            beds.countByStatus(BedStatus.AVAILABLE)
         );
     }
 }
