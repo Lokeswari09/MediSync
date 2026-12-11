@@ -1,42 +1,36 @@
 package com.medisync;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-import org.springframework.data.domain.Sort;
 import java.util.List;
 @RestController
 @RequestMapping("/api/medicines")
 public class MedicineController {
 
-    private final MedicineRepository repository;
+    private final MedicineService service;
 
-    public MedicineController(MedicineRepository repository) {
-        this.repository = repository;
+    public MedicineController(MedicineService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<Medicine> list() {
-        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        return service.listAll();
     }
 
     @GetMapping("/{id}")
     public Medicine get(@PathVariable Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return service.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Medicine create(@Valid @RequestBody Medicine value) {
-        value.id = null;
-        return repository.save(value);
+        return service.create(value);
     }
 
     @PutMapping("/{id}")
     public Medicine update(@PathVariable Long id, @Valid @RequestBody Medicine value) {
-        get(id);
-        value.id = id;
-        return repository.save(value);
+        return service.update(id, value);
     }
 }
