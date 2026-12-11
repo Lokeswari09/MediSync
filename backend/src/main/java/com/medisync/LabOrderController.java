@@ -3,6 +3,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import java.util.List;
+import java.util.Set;
 @RestController
 @RequestMapping("/api/lab-orders")
 public class LabOrderController {
@@ -16,6 +17,18 @@ public class LabOrderController {
     @GetMapping
     public List<LabOrder> list() {
         return service.listAll();
+    }
+
+    @GetMapping("/page")
+    public PageResponse<LabOrder> page(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "testName", "status", "createdAt"), "id");
+        return PageResponse.of(service.page(pageable));
     }
 
     @GetMapping("/{id}")
