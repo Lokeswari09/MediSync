@@ -104,6 +104,35 @@ class LabOrderServiceTest {
             .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    void rejectsCreatingCompletedOrderWithoutResult() {
+        LabOrder order = sample();
+        order.status = LabOrderStatus.COMPLETED;
+        order.result = "  ";
+        when(patients.existsById(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(order))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void rejectsUpdatingToCompletedWithoutResult() {
+        LabOrder existing = sample();
+        existing.id = 3L;
+        LabOrder input = sample();
+        input.status = LabOrderStatus.COMPLETED;
+        input.result = null;
+        when(repository.findById(3L)).thenReturn(Optional.of(existing));
+        when(patients.existsById(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.update(3L, input))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     private static LabOrder sample() {
         LabOrder order = new LabOrder();
         order.patientId = 1L;
