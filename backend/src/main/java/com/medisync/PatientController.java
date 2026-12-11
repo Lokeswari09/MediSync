@@ -33,6 +33,19 @@ public class PatientController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/search")
+    public PageResponse<Patient> search(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "email", "bloodGroup", "createdAt"), "id");
+        return PageResponse.of(service.search(q, pageable));
+    }
+
     @GetMapping("/{id}")
     public Patient get(@PathVariable Long id) {
         return service.getById(id);
