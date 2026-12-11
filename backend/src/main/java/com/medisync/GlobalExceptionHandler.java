@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -87,6 +88,7 @@ public class GlobalExceptionHandler {
             status.getReasonPhrase(),
             message,
             path,
+            MDC.get(RequestIdFilter.MDC_KEY),
             fieldErrors
         );
         return ResponseEntity.status(status).body(body);
