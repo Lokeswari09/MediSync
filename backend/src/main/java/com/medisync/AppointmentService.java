@@ -60,6 +60,14 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Appointment> byPatient(Long patientId, Pageable pageable) {
+        if (!patients.existsById(patientId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+        }
+        return repository.findByPatientId(patientId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public AppointmentSummary summary() {
         return new AppointmentSummary(
             repository.count(),
