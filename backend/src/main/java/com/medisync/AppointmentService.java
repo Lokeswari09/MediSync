@@ -1,6 +1,8 @@
 package com.medisync;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,6 +38,17 @@ public class AppointmentService {
     @Transactional(readOnly = true)
     public Page<Appointment> page(Pageable pageable) {
         return repository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Appointment> onDate(LocalDate date, Pageable pageable) {
+        return repository.findByScheduledAtBetween(
+            date.atStartOfDay(), date.atTime(LocalTime.MAX), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Appointment> byStatus(AppointmentStatus status, Pageable pageable) {
+        return repository.findByStatus(status, pageable);
     }
 
     public Appointment getById(Long id) {
