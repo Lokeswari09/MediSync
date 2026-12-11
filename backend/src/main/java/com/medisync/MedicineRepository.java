@@ -10,4 +10,6 @@ public interface MedicineRepository extends JpaRepository<Medicine,Long> {
     Page<Medicine> findByQuantityLessThanEqual(Integer threshold, Pageable pageable);
 
     Page<Medicine> findByExpiryDateBetween(LocalDate from, LocalDate to, Pageable pageable);
+
+    Page<Medicine> findByExpiryDateBefore(LocalDate date, Pageable pageable);
 }

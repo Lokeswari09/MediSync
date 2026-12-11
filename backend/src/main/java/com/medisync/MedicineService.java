@@ -56,6 +56,11 @@ public class MedicineService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Medicine> expired(Pageable pageable) {
+        return repository.findByExpiryDateBefore(LocalDate.now(), pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Medicine getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medicine not found"));
