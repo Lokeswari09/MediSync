@@ -9,34 +9,30 @@ import java.util.List;
 @RequestMapping("/api/patients")
 public class PatientController {
 
-    private final PatientRepository repository;
+    private final PatientService service;
 
-    public PatientController(PatientRepository repository) {
-        this.repository = repository;
+    public PatientController(PatientService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<Patient> list() {
-        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        return service.listAll();
     }
 
     @GetMapping("/{id}")
     public Patient get(@PathVariable Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return service.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Patient create(@Valid @RequestBody Patient value) {
-        value.id = null;
-        return repository.save(value);
+        return service.create(value);
     }
 
     @PutMapping("/{id}")
     public Patient update(@PathVariable Long id, @Valid @RequestBody Patient value) {
-        get(id);
-        value.id = id;
-        return repository.save(value);
+        return service.update(id, value);
     }
 }
