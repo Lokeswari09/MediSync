@@ -1,6 +1,7 @@
 package com.medisync;
 
 import java.util.List;
+import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -31,6 +32,21 @@ public class InvoiceService {
     @Transactional(readOnly = true)
     public Page<Invoice> page(Pageable pageable) {
         return repository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceSummary summary() {
+        return new InvoiceSummary(
+            zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.UNPAID)),
+            zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.PAID)),
+            repository.countByStatus(InvoiceStatus.UNPAID),
+            repository.countByStatus(InvoiceStatus.PAID),
+            repository.countByStatus(InvoiceStatus.VOID)
+        );
+    }
+
+    private static BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
     }
 
     @Transactional(readOnly = true)
