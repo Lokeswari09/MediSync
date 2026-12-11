@@ -1,42 +1,36 @@
 package com.medisync;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-import org.springframework.data.domain.Sort;
 import java.util.List;
 @RestController
 @RequestMapping("/api/beds")
 public class BedController {
 
-    private final BedRepository repository;
+    private final BedService service;
 
-    public BedController(BedRepository repository) {
-        this.repository = repository;
+    public BedController(BedService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<Bed> list() {
-        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        return service.listAll();
     }
 
     @GetMapping("/{id}")
     public Bed get(@PathVariable Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return service.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Bed create(@Valid @RequestBody Bed value) {
-        value.id = null;
-        return repository.save(value);
+        return service.create(value);
     }
 
     @PutMapping("/{id}")
     public Bed update(@PathVariable Long id, @Valid @RequestBody Bed value) {
-        get(id);
-        value.id = id;
-        return repository.save(value);
+        return service.update(id, value);
     }
 }
