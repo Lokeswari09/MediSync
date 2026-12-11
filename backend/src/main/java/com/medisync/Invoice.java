@@ -1,6 +1,8 @@
 package com.medisync;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -38,7 +40,7 @@ public class Invoice extends BaseEntity {
     @PositiveOrZero
     public BigDecimal amount;
 
-    @NotBlank
-    @Size(max = 255)
-    public String status;
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    public InvoiceStatus status;
 }
