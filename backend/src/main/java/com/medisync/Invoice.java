@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,7 +14,12 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "invoices")
+@Table(
+    name = "invoices",
+    indexes = {
+        @Index(name = "idx_invoices_patient", columnList = "patient_id"),
+        @Index(name = "idx_invoices_status", columnList = "status")
+    })
 public class Invoice extends BaseEntity {
 
     @Id
