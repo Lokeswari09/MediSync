@@ -67,6 +67,43 @@ class LabOrderServiceTest {
         assertThat(saved.result).isEqualTo("negative");
     }
 
+    @Test
+    void completesPendingOrderWithResult() {
+        LabOrder pending = sample();
+        pending.id = 5L;
+        when(repository.findById(5L)).thenReturn(Optional.of(pending));
+        when(repository.save(any(LabOrder.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        LabOrder completed = service.complete(5L, "  negative  ");
+        assertThat(completed.status).isEqualTo(LabOrderStatus.COMPLETED);
+        assertThat(completed.result).isEqualTo("negative");
+    }
+
+    @Test
+    void rejectsCompletingOrderTwice() {
+        LabOrder done = sample();
+        done.id = 6L;
+        done.status = LabOrderStatus.COMPLETED;
+        when(repository.findById(6L)).thenReturn(Optional.of(done));
+
+        assertThatThrownBy(() -> service.complete(6L, "again"))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void rejectsBlankResult() {
+        LabOrder pending = sample();
+        pending.id = 7L;
+        when(repository.findById(7L)).thenReturn(Optional.of(pending));
+
+        assertThatThrownBy(() -> service.complete(7L, "  "))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     private static LabOrder sample() {
         LabOrder order = new LabOrder();
         order.patientId = 1L;

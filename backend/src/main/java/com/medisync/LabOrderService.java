@@ -75,4 +75,21 @@ public class LabOrderService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
         }
     }
+
+    /**
+     * Completes a pending order with its result. Completed orders are immutable.
+     */
+    @Transactional
+    public LabOrder complete(Long id, String result) {
+        LabOrder order = getById(id);
+        if (order.status == LabOrderStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Lab order is already completed");
+        }
+        if (result == null || result.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Result is required");
+        }
+        order.result = result.trim();
+        order.status = LabOrderStatus.COMPLETED;
+        return repository.save(order);
+    }
 }
