@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Version;
 import java.time.Instant;
 
 /**
@@ -17,6 +18,11 @@ public abstract class BaseEntity {
 
     @Column(nullable = false)
     public Instant updatedAt;
+
+    /** Optimistic-lock token; Hibernate increments it on every update. */
+    @Version
+    @Column(nullable = false)
+    public Long version;
 
     @PrePersist
     protected void onCreate() {
