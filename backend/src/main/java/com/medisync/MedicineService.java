@@ -69,8 +69,7 @@ public class MedicineService {
     }
 
     @Transactional
-    public Medicine update(Long id, Medicine input) {
-        Medicine existing = getById(id);
+    public Medicine update(Long id, Medicine input) {        Medicine existing = getById(id);
         existing.name = input.name;
         existing.batch = input.batch;
         existing.quantity = input.quantity;
@@ -83,5 +82,23 @@ public class MedicineService {
     private void normalize(Medicine medicine) {
         medicine.name = medicine.name.trim();
         medicine.batch = medicine.batch.trim();
+    }
+
+    /**
+     * Applies a signed stock delta atomically and refuses to create negative stock.
+     */
+    @Transactional
+    public Medicine adjustStock(Long id, int delta) {
+        if (delta == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock adjustment cannot be zero");
+        }
+        Medicine medicine = getById(id);
+        long next = (long) medicine.quantity + delta;
+        if (next < 0) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Adjustment would make stock negative");
+        }
+        medicine.quantity = (int) next;
+        return repository.save(medicine);
     }
 }
