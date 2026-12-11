@@ -1,3 +1,12 @@
 package com.medisync;
+import java.math.BigDecimal;
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface InvoiceRepository extends JpaRepository<Invoice,Long> {}
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+public interface InvoiceRepository extends JpaRepository<Invoice,Long> {
+
+    long countByStatus(InvoiceStatus status);
+
+    @Query("select sum(i.amount) from Invoice i where i.status = :status")
+    BigDecimal sumAmountByStatus(@Param("status") InvoiceStatus status);
+}

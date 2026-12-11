@@ -31,6 +31,11 @@ public class InvoiceController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public InvoiceSummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/{id}")
     public Invoice get(@PathVariable Long id) {
         return service.getById(id);
