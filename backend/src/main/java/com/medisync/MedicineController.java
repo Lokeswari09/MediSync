@@ -31,6 +31,45 @@ public class MedicineController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/search")
+    public PageResponse<Medicine> search(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "quantity", "expiryDate", "createdAt"), "id");
+        return PageResponse.of(service.search(q, pageable));
+    }
+
+    @GetMapping("/low-stock")
+    public PageResponse<Medicine> lowStock(
+            @RequestParam(defaultValue = "10") int threshold,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "quantity") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "quantity", "expiryDate", "createdAt"), "quantity");
+        return PageResponse.of(service.lowStock(threshold, pageable));
+    }
+
+    @GetMapping("/expiring")
+    public PageResponse<Medicine> expiring(
+            @RequestParam(defaultValue = "30") int days,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "expiryDate") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "quantity", "expiryDate", "createdAt"), "expiryDate");
+        return PageResponse.of(service.expiringSoon(days, pageable));
+    }
+
     @GetMapping("/{id}")
     public Medicine get(@PathVariable Long id) {
         return service.getById(id);
