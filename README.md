@@ -6,15 +6,18 @@ not store real patient data.
 
 ## Features
 
-- Patient, doctor, appointment, invoice, laboratory, pharmacy and bed modules.
+- Patient, doctor, appointment, invoice, laboratory, pharmacy, prescription and
+  bed modules.
 - Create, read and update flows with Bean Validation and structured errors.
 - Paged listing, server-side search and whitelisted sorting.
 - Appointment double-booking and past-slot protection.
-- Inventory alerts (low stock and expiring batches) plus atomic stock changes.
+- Inventory alerts (low stock, expiring and expired batches) plus atomic stock
+  changes.
 - Invoice payment and summary endpoints; laboratory completion workflow.
-- Dashboard aggregate, bed occupancy and workload summaries.
-- HTTP Basic authentication, request IDs, health probes and a hardened `prod`
-  profile.
+- Dashboard aggregate, bed occupancy, staffing and workload summaries.
+- CSV exports, OpenAPI/Swagger documentation and patient clinical history.
+- HTTP Basic authentication, request IDs, response-time headers, health probes
+  and a hardened `prod` profile.
 
 ## Requirements
 
