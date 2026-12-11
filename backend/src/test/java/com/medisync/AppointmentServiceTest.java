@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -102,6 +103,39 @@ class AppointmentServiceTest {
         when(repository.save(any(Appointment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         assertThat(service.create(appt).status).isEqualTo(AppointmentStatus.COMPLETED);
+    }
+
+    @Test
+    void cancelsScheduledAppointment() {
+        Appointment scheduled = sample();
+        scheduled.id = 5L;
+        when(repository.findById(5L)).thenReturn(Optional.of(scheduled));
+        when(repository.save(any(Appointment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.cancel(5L).status).isEqualTo(AppointmentStatus.CANCELLED);
+    }
+
+    @Test
+    void repeatedCancellationIsIdempotent() {
+        Appointment cancelled = sample();
+        cancelled.id = 6L;
+        cancelled.status = AppointmentStatus.CANCELLED;
+        when(repository.findById(6L)).thenReturn(Optional.of(cancelled));
+
+        assertThat(service.cancel(6L).status).isEqualTo(AppointmentStatus.CANCELLED);
+    }
+
+    @Test
+    void rejectsCancellingCompletedAppointment() {
+        Appointment completed = sample();
+        completed.id = 7L;
+        completed.status = AppointmentStatus.COMPLETED;
+        when(repository.findById(7L)).thenReturn(Optional.of(completed));
+
+        assertThatThrownBy(() -> service.cancel(7L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
     }
 
     private Appointment sample() {
