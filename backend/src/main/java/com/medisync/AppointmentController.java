@@ -4,6 +4,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 @RestController
@@ -31,6 +33,32 @@ public class AppointmentController {
             page, size, sort, direction,
             Set.of("id", "scheduledAt", "status", "createdAt"), "id");
         return PageResponse.of(service.page(pageable));
+    }
+
+    @GetMapping("/on-date")
+    public PageResponse<Appointment> onDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "scheduledAt") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "scheduledAt", "status", "createdAt"), "scheduledAt");
+        return PageResponse.of(service.onDate(date, pageable));
+    }
+
+    @GetMapping("/by-status")
+    public PageResponse<Appointment> byStatus(
+            @RequestParam AppointmentStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "scheduledAt") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "scheduledAt", "status", "createdAt"), "scheduledAt");
+        return PageResponse.of(service.byStatus(status, pageable));
     }
 
     @GetMapping("/{id}")

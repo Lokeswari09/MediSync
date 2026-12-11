@@ -1,7 +1,14 @@
 package com.medisync;
 import java.time.LocalDateTime;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 public interface AppointmentRepository extends JpaRepository<Appointment,Long> {
+
+    Page<Appointment> findByScheduledAtBetween(
+        LocalDateTime from, LocalDateTime to, Pageable pageable);
+
+    Page<Appointment> findByStatus(AppointmentStatus status, Pageable pageable);
 
     boolean existsByDoctorIdAndScheduledAtAndStatus(
         Long doctorId, LocalDateTime scheduledAt, AppointmentStatus status);
