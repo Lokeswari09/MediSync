@@ -51,6 +51,7 @@ public class LabOrderService {
     @Transactional
     public LabOrder create(LabOrder input) {
         validatePatient(input);
+        validateResultForStatus(input);
         input.id = null;
         input.testName = input.testName.trim();
         if (input.result != null) {
@@ -63,6 +64,7 @@ public class LabOrderService {
     public LabOrder update(Long id, LabOrder input) {
         LabOrder existing = getById(id);
         validatePatient(input);
+        validateResultForStatus(input);
         existing.patientId = input.patientId;
         existing.testName = input.testName.trim();
         existing.status = input.status;
@@ -73,6 +75,17 @@ public class LabOrderService {
     private void validatePatient(LabOrder order) {
         if (!patients.existsById(order.patientId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
+        }
+    }
+
+    /**
+     * A completed order must carry its result; pending orders may omit it.
+     */
+    private void validateResultForStatus(LabOrder order) {
+        if (order.status == LabOrderStatus.COMPLETED
+                && (order.result == null || order.result.isBlank())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Completed lab orders require a result");
         }
     }
 
