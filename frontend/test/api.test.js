@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {filterRows,request} from '../src/api.js';
+import {filterRows,request,basicAuthToken} from '../src/api.js';
 
 test('search is case insensitive',()=>assert.equal(filterRows([{name:'Demo'}],'demo').length,1));
 test('search handles null values',()=>assert.deepEqual(filterRows([{name:null}],'x'),[]));
@@ -40,4 +40,16 @@ test('request returns the decoded success payload',async()=>{
  } finally {
   globalThis.fetch=originalFetch;
  }
+});
+
+test('basic auth token round-trips ASCII credentials',()=>{
+ const token=basicAuthToken('admin','secret');
+ const decoded=new TextDecoder().decode(Uint8Array.from(atob(token),c=>c.charCodeAt(0)));
+ assert.equal(decoded,'admin:secret');
+});
+
+test('basic auth token supports non-ASCII passwords',()=>{
+ const token=basicAuthToken('admin','pässwörd');
+ const decoded=new TextDecoder().decode(Uint8Array.from(atob(token),c=>c.charCodeAt(0)));
+ assert.equal(decoded,'admin:pässwörd');
 });

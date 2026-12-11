@@ -1,11 +1,11 @@
 import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {modules} from './modules';
-import {request,filterRows} from './api';
+import {request,filterRows,basicAuthToken} from './api';
 import './style.css';
 function Login({onLogin}) {
  const [password,setPassword]=useState(''),[error,setError]=useState('');
- async function submit(e){e.preventDefault();try{const token=btoa('admin:'+password);await request(token,'session');onLogin(token);}catch(e){setError(e.message);}}
+ async function submit(e){e.preventDefault();try{const token=basicAuthToken('admin',password);await request(token,'session');onLogin(token);}catch(e){setError(e.message);}}
  return <main className="login"><form onSubmit={submit}><h1>MediSync</h1><p>Hospital administration workspace</p><label>Admin password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button>Sign in</button><p role="alert">{error}</p></form></main>;
 }
 function Dashboard({auth,open}) {
