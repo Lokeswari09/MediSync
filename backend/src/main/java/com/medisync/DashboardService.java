@@ -1,0 +1,49 @@
+package com.medisync;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Aggregates module counts so the frontend can render the overview with one request.
+ */
+@Service
+public class DashboardService {
+
+    private final PatientRepository patients;
+    private final DoctorRepository doctors;
+    private final AppointmentRepository appointments;
+    private final InvoiceRepository invoices;
+    private final LabOrderRepository labOrders;
+    private final MedicineRepository medicines;
+    private final BedRepository beds;
+
+    public DashboardService(
+            PatientRepository patients,
+            DoctorRepository doctors,
+            AppointmentRepository appointments,
+            InvoiceRepository invoices,
+            LabOrderRepository labOrders,
+            MedicineRepository medicines,
+            BedRepository beds) {
+        this.patients = patients;
+        this.doctors = doctors;
+        this.appointments = appointments;
+        this.invoices = invoices;
+        this.labOrders = labOrders;
+        this.medicines = medicines;
+        this.beds = beds;
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardSummary summary() {
+        return new DashboardSummary(
+            patients.count(),
+            doctors.count(),
+            appointments.count(),
+            invoices.count(),
+            labOrders.count(),
+            medicines.count(),
+            beds.count()
+        );
+    }
+}
