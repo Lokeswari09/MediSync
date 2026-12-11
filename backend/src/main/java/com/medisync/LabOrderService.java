@@ -1,0 +1,62 @@
+package com.medisync;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Business logic for laboratory orders and results.
+ */
+@Service
+public class LabOrderService {
+
+    private final LabOrderRepository repository;
+    private final PatientRepository patients;
+
+    public LabOrderService(LabOrderRepository repository, PatientRepository patients) {
+        this.repository = repository;
+        this.patients = patients;
+    }
+
+    @Transactional(readOnly = true)
+    public List<LabOrder> listAll() {
+        return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(readOnly = true)
+    public LabOrder getById(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lab order not found"));
+    }
+
+    @Transactional
+    public LabOrder create(LabOrder input) {
+        validatePatient(input);
+        input.id = null;
+        input.testName = input.testName.trim();
+        if (input.result != null) {
+            input.result = input.result.trim();
+        }
+        return repository.save(input);
+    }
+
+    @Transactional
+    public LabOrder update(Long id, LabOrder input) {
+        LabOrder existing = getById(id);
+        validatePatient(input);
+        existing.patientId = input.patientId;
+        existing.testName = input.testName.trim();
+        existing.status = input.status;
+        existing.result = input.result == null ? null : input.result.trim();
+        return repository.save(existing);
+    }
+
+    private void validatePatient(LabOrder order) {
+        if (!patients.existsById(order.patientId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
+        }
+    }
+}
