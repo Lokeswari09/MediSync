@@ -6,4 +6,7 @@ public interface LabOrderRepository extends JpaRepository<LabOrder,Long> {
 
     org.springframework.data.domain.Page<LabOrder> findByStatus(
         LabOrderStatus status, org.springframework.data.domain.Pageable pageable);
+
+    org.springframework.data.domain.Page<LabOrder> findByPatientId(
+        Long patientId, org.springframework.data.domain.Pageable pageable);
 }
