@@ -51,6 +51,36 @@ class AppointmentServiceTest {
         assertThat(saved.id).isNull();
     }
 
+    @Test
+    void createRejectsDoctorDoubleBooking() {
+        Appointment appt = sample();
+        when(patients.existsById(1L)).thenReturn(true);
+        when(doctors.existsById(2L)).thenReturn(true);
+        when(repository.existsByDoctorIdAndScheduledAtAndStatus(
+            2L, appt.scheduledAt, AppointmentStatus.SCHEDULED)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(appt))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void createRejectsPatientDoubleBooking() {
+        Appointment appt = sample();
+        when(patients.existsById(1L)).thenReturn(true);
+        when(doctors.existsById(2L)).thenReturn(true);
+        when(repository.existsByDoctorIdAndScheduledAtAndStatus(
+            2L, appt.scheduledAt, AppointmentStatus.SCHEDULED)).thenReturn(false);
+        when(repository.existsByPatientIdAndScheduledAtAndStatus(
+            1L, appt.scheduledAt, AppointmentStatus.SCHEDULED)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(appt))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;

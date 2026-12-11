@@ -38,6 +38,7 @@ public class AppointmentService {
     @Transactional
     public Appointment create(Appointment input) {
         validateReferencesAndStatus(input);
+        ensureNoSchedulingConflict(input, null);
         input.id = null;
         input.reason = input.reason.trim();
         return repository.save(input);
@@ -47,6 +48,7 @@ public class AppointmentService {
     public Appointment update(Long id, Appointment input) {
         Appointment existing = getById(id);
         validateReferencesAndStatus(input);
+        ensureNoSchedulingConflict(input, id);
         existing.patientId = input.patientId;
         existing.doctorId = input.doctorId;
         existing.scheduledAt = input.scheduledAt;
@@ -61,6 +63,34 @@ public class AppointmentService {
         }
         if (!doctors.existsById(value.doctorId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown doctor");
+        }
+    }
+
+    /**
+     * A clinician cannot hold two active appointments at the same instant, and a
+     * patient cannot be booked into two places at once.
+     */
+    private void ensureNoSchedulingConflict(Appointment value, Long excludeId) {
+        if (value.status != AppointmentStatus.SCHEDULED) {
+            return;
+        }
+        boolean doctorBusy = excludeId == null
+            ? repository.existsByDoctorIdAndScheduledAtAndStatus(
+                value.doctorId, value.scheduledAt, AppointmentStatus.SCHEDULED)
+            : repository.existsByDoctorIdAndScheduledAtAndStatusAndIdNot(
+                value.doctorId, value.scheduledAt, AppointmentStatus.SCHEDULED, excludeId);
+        if (doctorBusy) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Doctor already has an appointment at this time");
+        }
+        boolean patientBusy = excludeId == null
+            ? repository.existsByPatientIdAndScheduledAtAndStatus(
+                value.patientId, value.scheduledAt, AppointmentStatus.SCHEDULED)
+            : repository.existsByPatientIdAndScheduledAtAndStatusAndIdNot(
+                value.patientId, value.scheduledAt, AppointmentStatus.SCHEDULED, excludeId);
+        if (patientBusy) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Patient already has an appointment at this time");
         }
     }
 }
