@@ -1,7 +1,6 @@
 package com.medisync;
 
 import java.util.List;
-import java.util.Set;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,8 +12,6 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class AppointmentService {
-
-    private static final Set<String> VALID_STATUSES = Set.of("SCHEDULED", "COMPLETED", "CANCELLED");
 
     private final AppointmentRepository repository;
     private final PatientRepository patients;
@@ -64,9 +61,6 @@ public class AppointmentService {
         }
         if (!doctors.existsById(value.doctorId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown doctor");
-        }
-        if (!VALID_STATUSES.contains(value.status)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status");
         }
     }
 }

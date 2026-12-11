@@ -56,7 +56,7 @@ class AppointmentServiceTest {
         appt.patientId = 1L;
         appt.doctorId = 2L;
         appt.scheduledAt = LocalDateTime.now().plusDays(1);
-        appt.status = "SCHEDULED";
+        appt.status = AppointmentStatus.SCHEDULED;
         appt.reason = "Consultation";
         return appt;
     }
