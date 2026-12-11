@@ -50,15 +50,39 @@ public class BedService {
     @Transactional
     public Bed create(Bed input) {
         input.id = null;
+        normalize(input);
+        ensureUniqueBed(input.ward, input.bedNumber, null);
         return repository.save(input);
     }
 
     @Transactional
     public Bed update(Long id, Bed input) {
         Bed existing = getById(id);
-        existing.ward = input.ward.trim();
-        existing.bedNumber = input.bedNumber.trim();
+        normalize(input);
+        ensureUniqueBed(input.ward, input.bedNumber, id);
+        existing.ward = input.ward;
+        existing.bedNumber = input.bedNumber;
         existing.status = input.status;
         return repository.save(existing);
+    }
+
+    private void normalize(Bed bed) {
+        bed.ward = bed.ward.trim();
+        bed.bedNumber = bed.bedNumber.trim();
+    }
+
+    /**
+     * Converts the database unique constraint into a readable conflict before the
+     * insert/update reaches the database.
+     */
+    private void ensureUniqueBed(String ward, String bedNumber, Long currentId) {
+        boolean taken = currentId == null
+            ? repository.existsByWardIgnoreCaseAndBedNumberIgnoreCase(ward, bedNumber)
+            : repository.existsByWardIgnoreCaseAndBedNumberIgnoreCaseAndIdNot(
+                ward, bedNumber, currentId);
+        if (taken) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Bed already exists in this ward");
+        }
     }
 }
