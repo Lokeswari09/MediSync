@@ -66,7 +66,7 @@ public class SecurityConfig {
                 .referrerPolicy(rp -> rp.policy(ReferrerPolicy.NO_REFERRER)))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/health").permitAll()
+                .requestMatchers("/api/health", "/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(basic -> {})
             .build();
