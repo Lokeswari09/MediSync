@@ -1,6 +1,7 @@
 package com.medisync;
 
 import java.util.List;
+import java.time.LocalDate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -29,6 +30,29 @@ public class MedicineService {
     @Transactional(readOnly = true)
     public Page<Medicine> page(Pageable pageable) {
         return repository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Medicine> search(String query, Pageable pageable) {
+        return repository.findByNameContainingIgnoreCase(query == null ? "" : query.trim(), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Medicine> lowStock(int threshold, Pageable pageable) {
+        if (threshold < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Threshold cannot be negative");
+        }
+        return repository.findByQuantityLessThanEqual(threshold, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Medicine> expiringSoon(int days, Pageable pageable) {
+        if (days < 1 || days > 365) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Days must be between 1 and 365");
+        }
+        LocalDate today = LocalDate.now();
+        return repository.findByExpiryDateBetween(today, today.plusDays(days), pageable);
     }
 
     @Transactional(readOnly = true)
