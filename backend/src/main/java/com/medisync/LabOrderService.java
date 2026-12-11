@@ -48,6 +48,14 @@ public class LabOrderService {
     }
 
     @Transactional(readOnly = true)
+    public Page<LabOrder> byPatient(Long patientId, Pageable pageable) {
+        if (!patients.existsById(patientId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+        }
+        return repository.findByPatientId(patientId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public LabOrder getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lab order not found"));

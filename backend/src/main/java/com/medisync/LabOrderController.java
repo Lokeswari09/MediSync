@@ -49,6 +49,19 @@ public class LabOrderController {
         return service.summary();
     }
 
+    @GetMapping("/patient/{patientId}")
+    public PageResponse<LabOrder> byPatient(
+            @PathVariable Long patientId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "testName", "status", "createdAt"), "createdAt");
+        return PageResponse.of(service.byPatient(patientId, pageable));
+    }
+
     @GetMapping("/{id}")
     public LabOrder get(@PathVariable Long id) {
         return service.getById(id);
