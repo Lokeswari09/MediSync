@@ -2,6 +2,8 @@ package com.medisync;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,11 @@ public class AppointmentService {
 
     public List<Appointment> listAll() {
         return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Appointment> page(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Appointment getById(Long id) {
