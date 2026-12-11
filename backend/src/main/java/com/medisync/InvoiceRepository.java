@@ -11,6 +11,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice,Long> {
 
     Page<Invoice> findByStatus(InvoiceStatus status, Pageable pageable);
 
+    Page<Invoice> findByPatientId(Long patientId, Pageable pageable);
+
     @Query("select sum(i.amount) from Invoice i where i.status = :status")
     BigDecimal sumAmountByStatus(@Param("status") InvoiceStatus status);
 }

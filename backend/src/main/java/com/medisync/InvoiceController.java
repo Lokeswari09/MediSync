@@ -49,6 +49,19 @@ public class InvoiceController {
         return service.summary();
     }
 
+    @GetMapping("/patient/{patientId}")
+    public PageResponse<Invoice> byPatient(
+            @PathVariable Long patientId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "amount", "status", "createdAt"), "createdAt");
+        return PageResponse.of(service.byPatient(patientId, pageable));
+    }
+
     @GetMapping("/{id}")
     public Invoice get(@PathVariable Long id) {
         return service.getById(id);
