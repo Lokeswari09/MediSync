@@ -62,6 +62,14 @@ public class PrescriptionService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Prescription> byDoctor(Long doctorId, Pageable pageable) {
+        if (!doctors.existsById(doctorId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
+        }
+        return repository.findByDoctorId(doctorId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Prescription getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
