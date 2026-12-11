@@ -61,6 +61,19 @@ public class AppointmentController {
         return PageResponse.of(service.byStatus(status, pageable));
     }
 
+    @GetMapping("/upcoming")
+    public PageResponse<Appointment> upcoming(
+            @RequestParam(defaultValue = "7") int days,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "scheduledAt") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "scheduledAt", "status", "createdAt"), "scheduledAt");
+        return PageResponse.of(service.upcoming(days, pageable));
+    }
+
     @GetMapping("/{id}")
     public Appointment get(@PathVariable Long id) {
         return service.getById(id);
