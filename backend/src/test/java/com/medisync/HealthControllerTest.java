@@ -25,6 +25,8 @@ class HealthControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"))
             .andExpect(jsonPath("$.service").value("medisync"))
+            .andExpect(jsonPath("$.version").isNotEmpty())
+            .andExpect(jsonPath("$.uptimeSeconds").isNumber())
             .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 }
