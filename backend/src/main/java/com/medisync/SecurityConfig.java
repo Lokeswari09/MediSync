@@ -13,6 +13,9 @@ public class SecurityConfig {
   return new InMemoryUserDetailsManager(User.withUsername("admin").password(new BCryptPasswordEncoder().encode(password)).roles("ADMIN").build());
  }
  @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
-  return http.csrf(c->c.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(a->a.anyRequest().authenticated()).httpBasic(b->{}).build();
+  return http.csrf(c->c.disable())
+   .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+   .authorizeHttpRequests(a->a.requestMatchers("/api/health").permitAll().anyRequest().authenticated())
+   .httpBasic(b->{}).build();
  }
 }
