@@ -28,6 +28,7 @@ class DashboardSummaryTest {
             .andExpect(jsonPath("$.patients").isNumber())
             .andExpect(jsonPath("$.doctors").isNumber())
             .andExpect(jsonPath("$.appointments").isNumber())
+            .andExpect(jsonPath("$.prescriptions").isNumber())
             .andExpect(jsonPath("$.invoices").isNumber())
             .andExpect(jsonPath("$.unpaidInvoices").isNumber())
             .andExpect(jsonPath("$.labOrders").isNumber())
