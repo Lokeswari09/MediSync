@@ -35,8 +35,12 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
-    public InvoiceSummary summary() {
-        return new InvoiceSummary(
+    public Page<Invoice> byStatus(InvoiceStatus status, Pageable pageable) {
+        return repository.findByStatus(status, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceSummary summary() {        return new InvoiceSummary(
             zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.UNPAID)),
             zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.PAID)),
             repository.countByStatus(InvoiceStatus.UNPAID),

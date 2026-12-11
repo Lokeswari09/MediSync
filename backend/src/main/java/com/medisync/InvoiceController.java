@@ -31,6 +31,19 @@ public class InvoiceController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/by-status")
+    public PageResponse<Invoice> byStatus(
+            @RequestParam InvoiceStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "amount", "status", "createdAt"), "id");
+        return PageResponse.of(service.byStatus(status, pageable));
+    }
+
     @GetMapping("/summary")
     public InvoiceSummary summary() {
         return service.summary();
