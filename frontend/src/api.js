@@ -1,5 +1,16 @@
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
+/**
+ * Builds the Basic auth token from UTF-8 credentials. Browser `btoa` only
+ * accepts Latin-1, so multi-byte passwords would otherwise throw.
+ */
+export function basicAuthToken(username,password) {
+ const bytes=new TextEncoder().encode(`${username}:${password}`);
+ let binary='';
+ for(const byte of bytes) binary+=String.fromCharCode(byte);
+ return btoa(binary);
+}
+
 export async function request(auth,path,method='GET',body) {
  const response=await fetch(API_BASE+'/api/'+path,{method,headers:{Authorization:'Basic '+auth,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
  if(!response.ok) {
