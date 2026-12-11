@@ -32,8 +32,15 @@ public class BedService {
     }
 
     @Transactional(readOnly = true)
-    public BedOccupancySummary summary() {
-        long total = repository.count();
+    public Page<Bed> byWard(String ward, Pageable pageable) {
+        if (ward == null || ward.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ward is required");
+        }
+        return repository.findByWardIgnoreCase(ward.trim(), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public BedOccupancySummary summary() {        long total = repository.count();
         long available = repository.countByStatus(BedStatus.AVAILABLE);
         long occupied = repository.countByStatus(BedStatus.OCCUPIED);
         long maintenance = repository.countByStatus(BedStatus.MAINTENANCE);
