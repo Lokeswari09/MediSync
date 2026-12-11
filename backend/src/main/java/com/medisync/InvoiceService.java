@@ -40,6 +40,14 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Invoice> byPatient(Long patientId, Pageable pageable) {
+        if (!patients.existsById(patientId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+        }
+        return repository.findByPatientId(patientId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public InvoiceSummary summary() {        return new InvoiceSummary(
             zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.UNPAID)),
             zeroIfNull(repository.sumAmountByStatus(InvoiceStatus.PAID)),
