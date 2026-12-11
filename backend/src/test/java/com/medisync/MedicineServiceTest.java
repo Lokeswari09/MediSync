@@ -1,0 +1,77 @@
+package com.medisync;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+@ExtendWith(MockitoExtension.class)
+class MedicineServiceTest {
+
+    @Mock
+    private MedicineRepository repository;
+
+    @InjectMocks
+    private MedicineService service;
+
+    @Test
+    void createTrimsTextFieldsAndClearsId() {
+        Medicine medicine = sample();
+        medicine.id = 12L;
+        medicine.name = "  Amoxicillin  ";
+        medicine.batch = " B-77 ";
+        when(repository.save(any(Medicine.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Medicine saved = service.create(medicine);
+        assertThat(saved.id).isNull();
+        assertThat(saved.name).isEqualTo("Amoxicillin");
+        assertThat(saved.batch).isEqualTo("B-77");
+    }
+
+    @Test
+    void updateCopiesEditableFieldsOntoExistingMedicine() {
+        Medicine existing = sample();
+        existing.id = 3L;
+        Medicine input = sample();
+        input.quantity = 5;
+        input.unitPrice = new BigDecimal("2.50");
+        when(repository.findById(3L)).thenReturn(Optional.of(existing));
+        when(repository.save(any(Medicine.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Medicine saved = service.update(3L, input);
+        assertThat(saved.id).isEqualTo(3L);
+        assertThat(saved.quantity).isEqualTo(5);
+        assertThat(saved.unitPrice).isEqualByComparingTo("2.50");
+    }
+
+    @Test
+    void getRejectsUnknownMedicine() {
+        when(repository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getById(404L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    private static Medicine sample() {
+        Medicine medicine = new Medicine();
+        medicine.name = "Paracetamol";
+        medicine.batch = "B-1";
+        medicine.quantity = 100;
+        medicine.expiryDate = LocalDate.now().plusYears(1);
+        medicine.unitPrice = new BigDecimal("1.25");
+        return medicine;
+    }
+}
