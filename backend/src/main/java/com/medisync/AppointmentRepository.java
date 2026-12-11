@@ -10,6 +10,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment,Long> {
 
     Page<Appointment> findByStatus(AppointmentStatus status, Pageable pageable);
 
+    Page<Appointment> findByScheduledAtBetweenAndStatus(
+        LocalDateTime from, LocalDateTime to, AppointmentStatus status, Pageable pageable);
+
     boolean existsByDoctorIdAndScheduledAtAndStatus(
         Long doctorId, LocalDateTime scheduledAt, AppointmentStatus status);
 

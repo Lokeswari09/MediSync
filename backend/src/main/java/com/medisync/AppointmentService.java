@@ -51,6 +51,17 @@ public class AppointmentService {
         return repository.findByStatus(status, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Appointment> upcoming(int days, Pageable pageable) {
+        if (days < 1 || days > 90) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Days must be between 1 and 90");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        return repository.findByScheduledAtBetweenAndStatus(
+            now, now.plusDays(days), AppointmentStatus.SCHEDULED, pageable);
+    }
+
     public Appointment getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
