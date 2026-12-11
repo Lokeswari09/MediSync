@@ -70,6 +70,18 @@ public class MedicineController {
         return PageResponse.of(service.expiringSoon(days, pageable));
     }
 
+    @GetMapping("/expired")
+    public PageResponse<Medicine> expired(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "expiryDate") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "quantity", "expiryDate", "createdAt"), "expiryDate");
+        return PageResponse.of(service.expired(pageable));
+    }
+
     @GetMapping("/{id}")
     public Medicine get(@PathVariable Long id) {
         return service.getById(id);
