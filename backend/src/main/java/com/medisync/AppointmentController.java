@@ -76,4 +76,9 @@ public class AppointmentController {
     public Appointment update(@PathVariable Long id, @Valid @RequestBody Appointment value) {
         return service.update(id, value);
     }
+
+    @PostMapping("/{id}/cancel")
+    public Appointment cancel(@PathVariable Long id) {
+        return service.cancel(id);
+    }
 }

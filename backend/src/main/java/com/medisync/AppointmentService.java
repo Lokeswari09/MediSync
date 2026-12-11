@@ -78,6 +78,24 @@ public class AppointmentService {
         return repository.save(existing);
     }
 
+    /**
+     * Cancels an active appointment. Completed appointments are historical and
+     * cannot be cancelled; repeated cancellation is idempotent.
+     */
+    @Transactional
+    public Appointment cancel(Long id) {
+        Appointment appointment = getById(id);
+        if (appointment.status == AppointmentStatus.COMPLETED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Completed appointments cannot be cancelled");
+        }
+        if (appointment.status == AppointmentStatus.CANCELLED) {
+            return appointment;
+        }
+        appointment.status = AppointmentStatus.CANCELLED;
+        return repository.save(appointment);
+    }
+
     private void validateReferencesAndStatus(Appointment value) {
         if (value.scheduledAt == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Scheduled time is required");
