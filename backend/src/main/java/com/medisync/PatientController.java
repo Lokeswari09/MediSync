@@ -5,6 +5,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Sort;
 import java.util.List;
+import java.util.Set;
 @RestController
 @RequestMapping("/api/patients")
 public class PatientController {
@@ -18,6 +19,18 @@ public class PatientController {
     @GetMapping
     public List<Patient> list() {
         return service.listAll();
+    }
+
+    @GetMapping("/page")
+    public PageResponse<Patient> page(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "email", "bloodGroup", "createdAt"), "id");
+        return PageResponse.of(service.page(pageable));
     }
 
     @GetMapping("/{id}")

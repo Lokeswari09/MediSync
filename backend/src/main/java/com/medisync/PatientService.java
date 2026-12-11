@@ -2,6 +2,8 @@ package com.medisync;
 
 import java.util.List;
 import java.util.Locale;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,11 @@ public class PatientService {
 
     public List<Patient> listAll() {
         return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Patient> page(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Patient getById(Long id) {
