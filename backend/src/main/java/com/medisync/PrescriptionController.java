@@ -41,6 +41,11 @@ public class PrescriptionController {
         return PageResponse.of(service.page(pageable));
     }
 
+    @GetMapping("/summary")
+    public PrescriptionSummary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/patient/{patientId}")
     public PageResponse<Prescription> byPatient(
             @PathVariable Long patientId,

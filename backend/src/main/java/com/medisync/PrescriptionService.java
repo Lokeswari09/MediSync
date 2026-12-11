@@ -39,6 +39,16 @@ public class PrescriptionService {
     }
 
     @Transactional(readOnly = true)
+    public PrescriptionSummary summary() {
+        return new PrescriptionSummary(
+            repository.count(),
+            repository.countByStatus(PrescriptionStatus.ACTIVE),
+            repository.countByStatus(PrescriptionStatus.COMPLETED),
+            repository.countByStatus(PrescriptionStatus.CANCELLED)
+        );
+    }
+
+    @Transactional(readOnly = true)
     public Page<Prescription> byPatient(Long patientId, Pageable pageable) {
         if (!patients.existsById(patientId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
