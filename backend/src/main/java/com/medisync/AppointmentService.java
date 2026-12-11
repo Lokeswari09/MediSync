@@ -1,5 +1,6 @@
 package com.medisync;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -58,6 +59,14 @@ public class AppointmentService {
     }
 
     private void validateReferencesAndStatus(Appointment value) {
+        if (value.scheduledAt == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Scheduled time is required");
+        }
+        if (value.status == AppointmentStatus.SCHEDULED
+                && value.scheduledAt.isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Scheduled time cannot be in the past");
+        }
         if (!patients.existsById(value.patientId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
         }
