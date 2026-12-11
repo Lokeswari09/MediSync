@@ -5,6 +5,7 @@ public record DashboardSummary(
         long patients,
         long doctors,
         long appointments,
+        long prescriptions,
         long invoices,
         long unpaidInvoices,
         long labOrders,

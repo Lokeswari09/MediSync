@@ -12,6 +12,7 @@ public class DashboardService {
     private final PatientRepository patients;
     private final DoctorRepository doctors;
     private final AppointmentRepository appointments;
+    private final PrescriptionRepository prescriptions;
     private final InvoiceRepository invoices;
     private final LabOrderRepository labOrders;
     private final MedicineRepository medicines;
@@ -21,6 +22,7 @@ public class DashboardService {
             PatientRepository patients,
             DoctorRepository doctors,
             AppointmentRepository appointments,
+            PrescriptionRepository prescriptions,
             InvoiceRepository invoices,
             LabOrderRepository labOrders,
             MedicineRepository medicines,
@@ -28,6 +30,7 @@ public class DashboardService {
         this.patients = patients;
         this.doctors = doctors;
         this.appointments = appointments;
+        this.prescriptions = prescriptions;
         this.invoices = invoices;
         this.labOrders = labOrders;
         this.medicines = medicines;
@@ -40,6 +43,7 @@ public class DashboardService {
             patients.count(),
             doctors.count(),
             appointments.count(),
+            prescriptions.count(),
             invoices.count(),
             invoices.countByStatus(InvoiceStatus.UNPAID),
             labOrders.count(),
