@@ -6,7 +6,10 @@ public record DashboardSummary(
         long doctors,
         long appointments,
         long invoices,
+        long unpaidInvoices,
         long labOrders,
+        long pendingLabOrders,
         long medicines,
-        long beds) {
+        long beds,
+        long availableBeds) {
 }
