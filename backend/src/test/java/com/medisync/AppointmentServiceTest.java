@@ -81,6 +81,29 @@ class AppointmentServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void createRejectsAppointmentScheduledInThePast() {
+        Appointment appt = sample();
+        appt.scheduledAt = LocalDateTime.now().minusDays(1);
+
+        assertThatThrownBy(() -> service.create(appt))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void createAllowsCompletedAppointmentWithHistoricalTimestamp() {
+        Appointment appt = sample();
+        appt.status = AppointmentStatus.COMPLETED;
+        appt.scheduledAt = LocalDateTime.now().minusDays(1);
+        when(patients.existsById(1L)).thenReturn(true);
+        when(doctors.existsById(2L)).thenReturn(true);
+        when(repository.save(any(Appointment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.create(appt).status).isEqualTo(AppointmentStatus.COMPLETED);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;
