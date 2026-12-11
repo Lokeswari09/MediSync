@@ -1,6 +1,8 @@
 package com.medisync;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,9 +34,9 @@ public class LabOrder extends BaseEntity {
     @Size(max = 255)
     public String testName;
 
-    @NotBlank
-    @Size(max = 255)
-    public String status;
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    public LabOrderStatus status;
 
     @Size(max = 255)
     public String result;

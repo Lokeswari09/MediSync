@@ -32,9 +32,6 @@ public class LabOrderController {
         if (!patients.existsById(value.patientId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown patient");
         }
-        if (!java.util.Set.of("PENDING", "COMPLETED").contains(value.status)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status");
-        }
     }
 
     @PostMapping
