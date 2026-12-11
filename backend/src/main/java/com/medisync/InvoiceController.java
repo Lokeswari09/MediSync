@@ -51,4 +51,9 @@ public class InvoiceController {
     public Invoice update(@PathVariable Long id, @Valid @RequestBody Invoice value) {
         return service.update(id, value);
     }
+
+    @PostMapping("/{id}/pay")
+    public Invoice pay(@PathVariable Long id) {
+        return service.pay(id);
+    }
 }

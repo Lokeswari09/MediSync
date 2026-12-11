@@ -49,6 +49,23 @@ public class InvoiceService {
         return value == null ? BigDecimal.ZERO : value;
     }
 
+    /**
+     * Marks an unpaid invoice as paid. Paying an already-paid invoice is idempotent,
+     * while void invoices cannot be collected.
+     */
+    @Transactional
+    public Invoice pay(Long id) {
+        Invoice invoice = getById(id);
+        if (invoice.status == InvoiceStatus.VOID) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Void invoices cannot be paid");
+        }
+        if (invoice.status == InvoiceStatus.PAID) {
+            return invoice;
+        }
+        invoice.status = InvoiceStatus.PAID;
+        return repository.save(invoice);
+    }
+
     @Transactional(readOnly = true)
     public Invoice getById(Long id) {
         return repository.findById(id)
