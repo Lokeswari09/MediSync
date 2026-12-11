@@ -1,6 +1,8 @@
 package com.medisync;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -8,6 +10,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
@@ -31,7 +34,7 @@ public class Bed extends BaseEntity {
     @Size(max = 255)
     public String bedNumber;
 
-    @NotBlank
-    @Size(max = 255)
-    public String status;
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    public BedStatus status;
 }
