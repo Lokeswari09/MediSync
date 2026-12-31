@@ -32,6 +32,11 @@ public class BedService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Bed> byStatus(BedStatus status, Pageable pageable) {
+        return repository.findByStatus(status, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Bed> byWard(String ward, Pageable pageable) {
         if (ward == null || ward.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ward is required");
