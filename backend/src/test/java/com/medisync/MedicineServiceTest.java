@@ -100,6 +100,20 @@ class MedicineServiceTest {
             .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    void rejectsDispensingFromExpiredBatch() {
+        Medicine expired = sample();
+        expired.id = 10L;
+        expired.quantity = 20;
+        expired.expiryDate = LocalDate.now().minusDays(1);
+        when(repository.findById(10L)).thenReturn(Optional.of(expired));
+
+        assertThatThrownBy(() -> service.adjustStock(10L, -2))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private static Medicine sample() {
         Medicine medicine = new Medicine();
         medicine.name = "Paracetamol";
