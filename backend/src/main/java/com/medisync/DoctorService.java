@@ -17,9 +17,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class DoctorService {
 
     private final DoctorRepository repository;
+    private final AppointmentRepository appointments;
+    private final PrescriptionRepository prescriptions;
 
-    public DoctorService(DoctorRepository repository) {
+    public DoctorService(
+            DoctorRepository repository,
+            AppointmentRepository appointments,
+            PrescriptionRepository prescriptions) {
         this.repository = repository;
+        this.appointments = appointments;
+        this.prescriptions = prescriptions;
     }
 
     public List<Doctor> listAll() {
@@ -79,6 +86,19 @@ public class DoctorService {
         existing.email = input.email;
         existing.phone = input.phone;
         return repository.save(existing);
+    }
+
+    /**
+     * Deletes a doctor profile when no appointments or prescriptions reference it.
+     */
+    @Transactional
+    public void delete(Long id) {
+        Doctor existing = getById(id);
+        if (appointments.existsByDoctorId(id) || prescriptions.existsByDoctorId(id)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Doctor has linked appointments or prescriptions");
+        }
+        repository.delete(existing);
     }
 
     private void normalize(Doctor doctor) {

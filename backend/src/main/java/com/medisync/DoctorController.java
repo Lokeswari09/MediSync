@@ -79,4 +79,10 @@ public class DoctorController {
     public Doctor update(@PathVariable Long id, @Valid @RequestBody Doctor value) {
         return service.update(id, value);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }
