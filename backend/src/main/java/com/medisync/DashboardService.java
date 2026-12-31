@@ -1,5 +1,6 @@
 package com.medisync;
 
+import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,16 +40,20 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardSummary summary() {
+        LocalDate today = LocalDate.now();
         return new DashboardSummary(
             patients.count(),
             doctors.count(),
             appointments.count(),
+            appointments.countByStatus(AppointmentStatus.SCHEDULED),
             prescriptions.count(),
             invoices.count(),
             invoices.countByStatus(InvoiceStatus.UNPAID),
             labOrders.count(),
             labOrders.countByStatus(LabOrderStatus.PENDING),
             medicines.count(),
+            medicines.countByQuantityLessThanEqual(10),
+            medicines.countByExpiryDateBefore(today),
             beds.count(),
             beds.countByStatus(BedStatus.AVAILABLE)
         );
