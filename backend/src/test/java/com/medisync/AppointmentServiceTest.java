@@ -205,6 +205,40 @@ class AppointmentServiceTest {
             .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void reschedulesActiveAppointmentToFutureSlot() {
+        Appointment existing = sample();
+        existing.id = 13L;
+        LocalDateTime nextSlot = LocalDateTime.now().plusDays(3);
+        when(repository.findById(13L)).thenReturn(Optional.of(existing));
+        when(repository.save(any(Appointment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Appointment updated = service.reschedule(13L, nextSlot);
+        assertThat(updated.scheduledAt).isEqualTo(nextSlot);
+    }
+
+    @Test
+    void rejectsReschedulingToPastOrTerminalAppointment() {
+        Appointment existing = sample();
+        existing.id = 14L;
+        when(repository.findById(14L)).thenReturn(Optional.of(existing));
+
+        assertThatThrownBy(() -> service.reschedule(14L, LocalDateTime.now().minusHours(1)))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        Appointment cancelled = sample();
+        cancelled.id = 15L;
+        cancelled.status = AppointmentStatus.CANCELLED;
+        when(repository.findById(15L)).thenReturn(Optional.of(cancelled));
+
+        assertThatThrownBy(() -> service.reschedule(15L, LocalDateTime.now().plusDays(1)))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;

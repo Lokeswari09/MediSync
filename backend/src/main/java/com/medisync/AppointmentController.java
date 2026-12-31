@@ -143,4 +143,10 @@ public class AppointmentController {
     public Appointment complete(@PathVariable Long id) {
         return service.complete(id);
     }
+
+    @PatchMapping("/{id}/reschedule")
+    public Appointment reschedule(
+            @PathVariable Long id, @Valid @RequestBody RescheduleRequest request) {
+        return service.reschedule(id, request.scheduledAt());
+    }
 }

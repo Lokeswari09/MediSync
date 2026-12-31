@@ -165,6 +165,26 @@ public class AppointmentService {
         return repository.save(appointment);
     }
 
+    /**
+     * Reschedules an active appointment to a new future slot, preserving conflict checks.
+     */
+    @Transactional
+    public Appointment reschedule(Long id, LocalDateTime scheduledAt) {
+        Appointment existing = getById(id);
+        if (existing.status == AppointmentStatus.COMPLETED
+                || existing.status == AppointmentStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Completed or cancelled appointments cannot be rescheduled");
+        }
+        if (scheduledAt == null || scheduledAt.isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Scheduled time must be in the future");
+        }
+        existing.scheduledAt = scheduledAt;
+        ensureNoSchedulingConflict(existing, id);
+        return repository.save(existing);
+    }
+
     private void validateReferencesAndStatus(Appointment value) {
         if (value.scheduledAt == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Scheduled time is required");
