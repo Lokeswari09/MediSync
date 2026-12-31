@@ -112,6 +112,10 @@ public class InvoiceService {
     @Transactional
     public Invoice update(Long id, Invoice input) {
         Invoice existing = getById(id);
+        if (existing.status == InvoiceStatus.PAID || existing.status == InvoiceStatus.VOID) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Paid or void invoices cannot be modified");
+        }
         validatePatient(input);
         existing.patientId = input.patientId;
         existing.description = input.description.trim();
