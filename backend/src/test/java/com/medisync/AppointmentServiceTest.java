@@ -138,6 +138,39 @@ class AppointmentServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void completesScheduledAppointment() {
+        Appointment scheduled = sample();
+        scheduled.id = 8L;
+        when(repository.findById(8L)).thenReturn(Optional.of(scheduled));
+        when(repository.save(any(Appointment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.complete(8L).status).isEqualTo(AppointmentStatus.COMPLETED);
+    }
+
+    @Test
+    void repeatedCompletionIsIdempotent() {
+        Appointment completed = sample();
+        completed.id = 9L;
+        completed.status = AppointmentStatus.COMPLETED;
+        when(repository.findById(9L)).thenReturn(Optional.of(completed));
+
+        assertThat(service.complete(9L).status).isEqualTo(AppointmentStatus.COMPLETED);
+    }
+
+    @Test
+    void rejectsCompletingCancelledAppointment() {
+        Appointment cancelled = sample();
+        cancelled.id = 10L;
+        cancelled.status = AppointmentStatus.CANCELLED;
+        when(repository.findById(10L)).thenReturn(Optional.of(cancelled));
+
+        assertThatThrownBy(() -> service.complete(10L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;
