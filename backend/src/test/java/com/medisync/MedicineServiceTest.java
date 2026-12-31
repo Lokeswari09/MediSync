@@ -114,6 +114,27 @@ class MedicineServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void deleteRejectsMedicineWithStockAndAllowsEmptyBatch() {
+        Medicine stocked = sample();
+        stocked.id = 11L;
+        stocked.quantity = 5;
+        when(repository.findById(11L)).thenReturn(Optional.of(stocked));
+
+        assertThatThrownBy(() -> service.delete(11L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+
+        Medicine empty = sample();
+        empty.id = 12L;
+        empty.quantity = 0;
+        when(repository.findById(12L)).thenReturn(Optional.of(empty));
+
+        service.delete(12L);
+        org.mockito.Mockito.verify(repository).delete(empty);
+    }
+
     private static Medicine sample() {
         Medicine medicine = new Medicine();
         medicine.name = "Paracetamol";

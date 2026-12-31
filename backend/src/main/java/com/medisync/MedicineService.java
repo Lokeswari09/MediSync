@@ -122,4 +122,17 @@ public class MedicineService {
         medicine.quantity = (int) next;
         return repository.save(medicine);
     }
+
+    /**
+     * Deletes a medicine batch only when its stock quantity is zero.
+     */
+    @Transactional
+    public void delete(Long id) {
+        Medicine existing = getById(id);
+        if (existing.quantity != null && existing.quantity > 0) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Cannot delete medicine with remaining stock");
+        }
+        repository.delete(existing);
+    }
 }

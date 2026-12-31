@@ -107,4 +107,10 @@ public class MedicineController {
             @PathVariable Long id, @Valid @RequestBody StockAdjustment adjustment) {
         return service.adjustStock(id, adjustment.delta());
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }
