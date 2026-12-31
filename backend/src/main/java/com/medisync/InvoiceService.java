@@ -40,6 +40,12 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Invoice> search(String query, Pageable pageable) {
+        return repository.findByDescriptionContainingIgnoreCase(
+            query == null ? "" : query.trim(), pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Invoice> byPatient(Long patientId, Pageable pageable) {
         if (!patients.existsById(patientId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");

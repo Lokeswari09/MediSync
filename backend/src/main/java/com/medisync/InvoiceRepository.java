@@ -13,6 +13,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice,Long> {
 
     Page<Invoice> findByPatientId(Long patientId, Pageable pageable);
 
+    Page<Invoice> findByDescriptionContainingIgnoreCase(String description, Pageable pageable);
+
     @Query("select sum(i.amount) from Invoice i where i.status = :status")
     BigDecimal sumAmountByStatus(@Param("status") InvoiceStatus status);
 

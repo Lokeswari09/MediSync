@@ -190,4 +190,13 @@ class InvoiceServiceTest {
         assertThat(summary.paidCount()).isEqualTo(2L);
         assertThat(summary.voidCount()).isEqualTo(1L);
     }
+
+    @Test
+    void searchTrimsQueryAndDelegatesToRepository() {
+        var pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+        when(repository.findByDescriptionContainingIgnoreCase("MRI", pageable))
+            .thenReturn(org.springframework.data.domain.Page.empty());
+
+        assertThat(service.search(" MRI ", pageable)).isEmpty();
+    }
 }
