@@ -78,6 +78,57 @@ public class BedService {
         return repository.save(existing);
     }
 
+    /**
+     * Marks an available bed as occupied. Beds under maintenance cannot be occupied.
+     */
+    @Transactional
+    public Bed occupy(Long id) {
+        Bed bed = getById(id);
+        if (bed.status == BedStatus.MAINTENANCE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Beds under maintenance cannot be occupied");
+        }
+        if (bed.status == BedStatus.OCCUPIED) {
+            return bed;
+        }
+        bed.status = BedStatus.OCCUPIED;
+        return repository.save(bed);
+    }
+
+    /**
+     * Releases an occupied bed back to available. Beds under maintenance cannot be released.
+     */
+    @Transactional
+    public Bed release(Long id) {
+        Bed bed = getById(id);
+        if (bed.status == BedStatus.MAINTENANCE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Beds under maintenance cannot be released");
+        }
+        if (bed.status == BedStatus.AVAILABLE) {
+            return bed;
+        }
+        bed.status = BedStatus.AVAILABLE;
+        return repository.save(bed);
+    }
+
+    /**
+     * Places an available bed into maintenance. Occupied beds must be released first.
+     */
+    @Transactional
+    public Bed startMaintenance(Long id) {
+        Bed bed = getById(id);
+        if (bed.status == BedStatus.OCCUPIED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Occupied beds cannot be placed under maintenance");
+        }
+        if (bed.status == BedStatus.MAINTENANCE) {
+            return bed;
+        }
+        bed.status = BedStatus.MAINTENANCE;
+        return repository.save(bed);
+    }
+
     private void normalize(Bed bed) {
         bed.ward = bed.ward.trim();
         bed.bedNumber = bed.bedNumber.trim();
