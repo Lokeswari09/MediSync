@@ -76,6 +76,10 @@ public class LabOrderService {
     @Transactional
     public LabOrder update(Long id, LabOrder input) {
         LabOrder existing = getById(id);
+        if (existing.status == LabOrderStatus.COMPLETED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Completed lab orders cannot be modified");
+        }
         validatePatient(input);
         validateResultForStatus(input);
         existing.patientId = input.patientId;

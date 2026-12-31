@@ -133,6 +133,20 @@ class LabOrderServiceTest {
             .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    void rejectsUpdatingCompletedOrder() {
+        LabOrder completed = sample();
+        completed.id = 8L;
+        completed.status = LabOrderStatus.COMPLETED;
+        completed.result = "Normal";
+        when(repository.findById(8L)).thenReturn(Optional.of(completed));
+
+        assertThatThrownBy(() -> service.update(8L, sample()))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private static LabOrder sample() {
         LabOrder order = new LabOrder();
         order.patientId = 1L;
