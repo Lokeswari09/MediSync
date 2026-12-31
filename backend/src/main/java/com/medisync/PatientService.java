@@ -21,9 +21,22 @@ public class PatientService {
         Set.of("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-");
 
     private final PatientRepository repository;
+    private final AppointmentRepository appointments;
+    private final InvoiceRepository invoices;
+    private final LabOrderRepository labOrders;
+    private final PrescriptionRepository prescriptions;
 
-    public PatientService(PatientRepository repository) {
+    public PatientService(
+            PatientRepository repository,
+            AppointmentRepository appointments,
+            InvoiceRepository invoices,
+            LabOrderRepository labOrders,
+            PrescriptionRepository prescriptions) {
         this.repository = repository;
+        this.appointments = appointments;
+        this.invoices = invoices;
+        this.labOrders = labOrders;
+        this.prescriptions = prescriptions;
     }
 
     public List<Patient> listAll() {
@@ -67,6 +80,22 @@ public class PatientService {
         existing.phone = input.phone;
         existing.bloodGroup = input.bloodGroup;
         return repository.save(existing);
+    }
+
+    /**
+     * Deletes a patient record when no clinical or billing records reference it.
+     */
+    @Transactional
+    public void delete(Long id) {
+        Patient existing = getById(id);
+        if (appointments.existsByPatientId(id)
+                || invoices.existsByPatientId(id)
+                || labOrders.existsByPatientId(id)
+                || prescriptions.existsByPatientId(id)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Patient has linked clinical or billing records");
+        }
+        repository.delete(existing);
     }
 
     private void normalize(Patient patient) {
