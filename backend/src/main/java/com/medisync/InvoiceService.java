@@ -57,6 +57,20 @@ public class InvoiceService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public InvoiceSummary patientSummary(Long patientId) {
+        if (!patients.existsById(patientId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+        }
+        return new InvoiceSummary(
+            zeroIfNull(repository.sumAmountByPatientIdAndStatus(patientId, InvoiceStatus.UNPAID)),
+            zeroIfNull(repository.sumAmountByPatientIdAndStatus(patientId, InvoiceStatus.PAID)),
+            repository.countByPatientIdAndStatus(patientId, InvoiceStatus.UNPAID),
+            repository.countByPatientIdAndStatus(patientId, InvoiceStatus.PAID),
+            repository.countByPatientIdAndStatus(patientId, InvoiceStatus.VOID)
+        );
+    }
+
     private static BigDecimal zeroIfNull(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
     }

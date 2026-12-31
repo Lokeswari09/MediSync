@@ -16,5 +16,11 @@ public interface InvoiceRepository extends JpaRepository<Invoice,Long> {
     @Query("select sum(i.amount) from Invoice i where i.status = :status")
     BigDecimal sumAmountByStatus(@Param("status") InvoiceStatus status);
 
+    long countByPatientIdAndStatus(Long patientId, InvoiceStatus status);
+
+    @Query("select sum(i.amount) from Invoice i where i.patientId = :patientId and i.status = :status")
+    BigDecimal sumAmountByPatientIdAndStatus(
+        @Param("patientId") Long patientId, @Param("status") InvoiceStatus status);
+
     boolean existsByPatientId(Long patientId);
 }

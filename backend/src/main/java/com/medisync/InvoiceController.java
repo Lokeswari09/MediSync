@@ -62,6 +62,11 @@ public class InvoiceController {
         return PageResponse.of(service.byPatient(patientId, pageable));
     }
 
+    @GetMapping("/patient/{patientId}/summary")
+    public InvoiceSummary patientSummary(@PathVariable Long patientId) {
+        return service.patientSummary(patientId);
+    }
+
     @GetMapping("/{id}")
     public Invoice get(@PathVariable Long id) {
         return service.getById(id);
