@@ -28,12 +28,15 @@ class DashboardSummaryTest {
             .andExpect(jsonPath("$.patients").isNumber())
             .andExpect(jsonPath("$.doctors").isNumber())
             .andExpect(jsonPath("$.appointments").isNumber())
+            .andExpect(jsonPath("$.scheduledAppointments").isNumber())
             .andExpect(jsonPath("$.prescriptions").isNumber())
             .andExpect(jsonPath("$.invoices").isNumber())
             .andExpect(jsonPath("$.unpaidInvoices").isNumber())
             .andExpect(jsonPath("$.labOrders").isNumber())
             .andExpect(jsonPath("$.pendingLabOrders").isNumber())
             .andExpect(jsonPath("$.medicines").isNumber())
+            .andExpect(jsonPath("$.lowStockMedicines").isNumber())
+            .andExpect(jsonPath("$.expiredMedicines").isNumber())
             .andExpect(jsonPath("$.beds").isNumber())
             .andExpect(jsonPath("$.availableBeds").isNumber());
     }
