@@ -147,6 +147,16 @@ class LabOrderServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void searchTrimsQueryAndDelegatesToRepository() {
+        var pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+        when(repository.findByTestNameContainingIgnoreCaseOrResultContainingIgnoreCase(
+                "CBC", "CBC", pageable))
+            .thenReturn(org.springframework.data.domain.Page.empty());
+
+        assertThat(service.search(" CBC ", pageable)).isEmpty();
+    }
+
     private static LabOrder sample() {
         LabOrder order = new LabOrder();
         order.patientId = 1L;
