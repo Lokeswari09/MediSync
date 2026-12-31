@@ -49,6 +49,19 @@ public class BedController {
         return PageResponse.of(service.byWard(ward, pageable));
     }
 
+    @GetMapping("/by-status")
+    public PageResponse<Bed> byStatus(
+            @RequestParam BedStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "ward") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "ward", "bedNumber", "status", "createdAt"), "ward");
+        return PageResponse.of(service.byStatus(status, pageable));
+    }
+
     @GetMapping("/{id}")
     public Bed get(@PathVariable Long id) {
         return service.getById(id);
