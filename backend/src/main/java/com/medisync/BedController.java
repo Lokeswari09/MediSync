@@ -77,4 +77,19 @@ public class BedController {
     public Bed update(@PathVariable Long id, @Valid @RequestBody Bed value) {
         return service.update(id, value);
     }
+
+    @PostMapping("/{id}/occupy")
+    public Bed occupy(@PathVariable Long id) {
+        return service.occupy(id);
+    }
+
+    @PostMapping("/{id}/release")
+    public Bed release(@PathVariable Long id) {
+        return service.release(id);
+    }
+
+    @PostMapping("/{id}/maintenance")
+    public Bed startMaintenance(@PathVariable Long id) {
+        return service.startMaintenance(id);
+    }
 }

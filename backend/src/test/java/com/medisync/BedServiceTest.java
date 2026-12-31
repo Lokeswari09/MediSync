@@ -88,6 +88,43 @@ class BedServiceTest {
             .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void occupyAndReleaseTransitionAvailableBed() {
+        Bed bed = sample();
+        bed.id = 10L;
+        when(repository.findById(10L)).thenReturn(Optional.of(bed));
+        when(repository.save(any(Bed.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.occupy(10L).status).isEqualTo(BedStatus.OCCUPIED);
+        assertThat(service.release(10L).status).isEqualTo(BedStatus.AVAILABLE);
+    }
+
+    @Test
+    void rejectsOccupyingMaintenanceBed() {
+        Bed bed = sample();
+        bed.id = 11L;
+        bed.status = BedStatus.MAINTENANCE;
+        when(repository.findById(11L)).thenReturn(Optional.of(bed));
+
+        assertThatThrownBy(() -> service.occupy(11L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void rejectsMaintenanceOnOccupiedBed() {
+        Bed bed = sample();
+        bed.id = 12L;
+        bed.status = BedStatus.OCCUPIED;
+        when(repository.findById(12L)).thenReturn(Optional.of(bed));
+
+        assertThatThrownBy(() -> service.startMaintenance(12L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private static Bed sample() {
         Bed bed = new Bed();
         bed.ward = "General";
