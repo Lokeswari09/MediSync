@@ -125,6 +125,26 @@ class BedServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void deleteRejectsOccupiedBedAndAllowsAvailableBed() {
+        Bed occupied = sample();
+        occupied.id = 13L;
+        occupied.status = BedStatus.OCCUPIED;
+        when(repository.findById(13L)).thenReturn(Optional.of(occupied));
+
+        assertThatThrownBy(() -> service.delete(13L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+
+        Bed available = sample();
+        available.id = 14L;
+        when(repository.findById(14L)).thenReturn(Optional.of(available));
+
+        service.delete(14L);
+        org.mockito.Mockito.verify(repository).delete(available);
+    }
+
     private static Bed sample() {
         Bed bed = new Bed();
         bed.ward = "General";

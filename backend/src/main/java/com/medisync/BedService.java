@@ -129,6 +129,19 @@ public class BedService {
         return repository.save(bed);
     }
 
+    /**
+     * Deletes a bed record unless it is currently occupied.
+     */
+    @Transactional
+    public void delete(Long id) {
+        Bed existing = getById(id);
+        if (existing.status == BedStatus.OCCUPIED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Occupied beds cannot be deleted");
+        }
+        repository.delete(existing);
+    }
+
     private void normalize(Bed bed) {
         bed.ward = bed.ward.trim();
         bed.bedNumber = bed.bedNumber.trim();
