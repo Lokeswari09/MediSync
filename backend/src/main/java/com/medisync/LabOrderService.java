@@ -48,6 +48,13 @@ public class LabOrderService {
     }
 
     @Transactional(readOnly = true)
+    public Page<LabOrder> search(String query, Pageable pageable) {
+        String term = query == null ? "" : query.trim();
+        return repository.findByTestNameContainingIgnoreCaseOrResultContainingIgnoreCase(
+            term, term, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<LabOrder> byPatient(Long patientId, Pageable pageable) {
         if (!patients.existsById(patientId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
