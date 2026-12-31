@@ -70,7 +70,11 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .headers(headers -> headers
                 .frameOptions(frame -> frame.deny())
-                .referrerPolicy(rp -> rp.policy(ReferrerPolicy.NO_REFERRER)))
+                .referrerPolicy(rp -> rp.policy(ReferrerPolicy.NO_REFERRER))
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                    + "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"))
+                .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=()")))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
