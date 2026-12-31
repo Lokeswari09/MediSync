@@ -125,6 +125,29 @@ class PrescriptionServiceTest {
             .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void rejectsUpdatingCompletedOrCancelledPrescription() {
+        Prescription completed = sample();
+        completed.id = 10L;
+        completed.status = PrescriptionStatus.COMPLETED;
+        when(repository.findById(10L)).thenReturn(Optional.of(completed));
+
+        assertThatThrownBy(() -> service.update(10L, sample()))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+
+        Prescription cancelled = sample();
+        cancelled.id = 11L;
+        cancelled.status = PrescriptionStatus.CANCELLED;
+        when(repository.findById(11L)).thenReturn(Optional.of(cancelled));
+
+        assertThatThrownBy(() -> service.update(11L, sample()))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private static Prescription sample() {
         Prescription prescription = new Prescription();
         prescription.patientId = 1L;

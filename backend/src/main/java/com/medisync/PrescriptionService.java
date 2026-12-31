@@ -87,6 +87,11 @@ public class PrescriptionService {
     @Transactional
     public Prescription update(Long id, Prescription input) {
         Prescription existing = getById(id);
+        if (existing.status == PrescriptionStatus.COMPLETED
+                || existing.status == PrescriptionStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Completed or cancelled prescriptions cannot be modified");
+        }
         validateReferences(input);
         normalize(input);
         existing.patientId = input.patientId;
