@@ -164,4 +164,30 @@ class InvoiceServiceTest {
             .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
             .isEqualTo(HttpStatus.CONFLICT);
     }
+
+    @Test
+    void patientSummaryRejectsUnknownPatient() {
+        when(patients.existsById(404L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.patientSummary(404L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void patientSummaryDefaultsNullTotalsToZero() {
+        when(patients.existsById(1L)).thenReturn(true);
+        when(repository.sumAmountByPatientIdAndStatus(1L, InvoiceStatus.UNPAID)).thenReturn(null);
+        when(repository.sumAmountByPatientIdAndStatus(1L, InvoiceStatus.PAID)).thenReturn(new BigDecimal("120.00"));
+        when(repository.countByPatientIdAndStatus(1L, InvoiceStatus.UNPAID)).thenReturn(0L);
+        when(repository.countByPatientIdAndStatus(1L, InvoiceStatus.PAID)).thenReturn(2L);
+        when(repository.countByPatientIdAndStatus(1L, InvoiceStatus.VOID)).thenReturn(1L);
+
+        InvoiceSummary summary = service.patientSummary(1L);
+        assertThat(summary.unpaidTotal()).isEqualByComparingTo("0");
+        assertThat(summary.paidTotal()).isEqualByComparingTo("120.00");
+        assertThat(summary.paidCount()).isEqualTo(2L);
+        assertThat(summary.voidCount()).isEqualTo(1L);
+    }
 }
