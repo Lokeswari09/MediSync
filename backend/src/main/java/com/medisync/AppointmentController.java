@@ -124,4 +124,9 @@ public class AppointmentController {
     public Appointment cancel(@PathVariable Long id) {
         return service.cancel(id);
     }
+
+    @PostMapping("/{id}/complete")
+    public Appointment complete(@PathVariable Long id) {
+        return service.complete(id);
+    }
 }
