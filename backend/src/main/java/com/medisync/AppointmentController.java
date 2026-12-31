@@ -53,6 +53,20 @@ public class AppointmentController {
         return PageResponse.of(service.byDoctor(doctorId, pageable));
     }
 
+    @GetMapping("/doctor/{doctorId}/on-date")
+    public PageResponse<Appointment> doctorOnDate(
+            @PathVariable Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "scheduledAt") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "scheduledAt", "status", "createdAt"), "scheduledAt");
+        return PageResponse.of(service.doctorSchedule(doctorId, date, pageable));
+    }
+
     @GetMapping("/patient/{patientId}")
     public PageResponse<Appointment> byPatient(
             @PathVariable Long patientId,
