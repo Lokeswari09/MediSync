@@ -1,6 +1,5 @@
 package com.medisync;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -27,7 +26,7 @@ public final class CsvSupport {
     }
 
     public static String row(Object... values) {
-        return List.of(values).stream()
+        return java.util.Arrays.stream(values)
             .map(value -> escape(value == null ? null : String.valueOf(value)))
             .collect(Collectors.joining(","));
     }
