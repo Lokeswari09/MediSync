@@ -108,4 +108,37 @@ class InvoiceServiceTest {
             .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
             .isEqualTo(HttpStatus.CONFLICT);
     }
+
+    @Test
+    void voidsUnpaidInvoice() {
+        Invoice unpaid = sample();
+        unpaid.id = 8L;
+        when(repository.findById(8L)).thenReturn(Optional.of(unpaid));
+        when(repository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.voidInvoice(8L).status).isEqualTo(InvoiceStatus.VOID);
+    }
+
+    @Test
+    void voidingVoidInvoiceIsIdempotent() {
+        Invoice voided = sample();
+        voided.id = 9L;
+        voided.status = InvoiceStatus.VOID;
+        when(repository.findById(9L)).thenReturn(Optional.of(voided));
+
+        assertThat(service.voidInvoice(9L).status).isEqualTo(InvoiceStatus.VOID);
+    }
+
+    @Test
+    void rejectsVoidingPaidInvoice() {
+        Invoice paid = sample();
+        paid.id = 10L;
+        paid.status = InvoiceStatus.PAID;
+        when(repository.findById(10L)).thenReturn(Optional.of(paid));
+
+        assertThatThrownBy(() -> service.voidInvoice(10L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
 }
