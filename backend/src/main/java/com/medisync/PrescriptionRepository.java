@@ -13,4 +13,8 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
     Page<Prescription> findByStatus(PrescriptionStatus status, Pageable pageable);
 
     long countByStatus(PrescriptionStatus status);
+
+    boolean existsByPatientId(Long patientId);
+
+    boolean existsByDoctorId(Long doctorId);
 }

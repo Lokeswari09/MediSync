@@ -61,4 +61,10 @@ public class PatientController {
     public Patient update(@PathVariable Long id, @Valid @RequestBody Patient value) {
         return service.update(id, value);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }

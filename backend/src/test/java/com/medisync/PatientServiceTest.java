@@ -19,6 +19,14 @@ class PatientServiceTest {
 
     @Mock
     private PatientRepository repository;
+    @Mock
+    private AppointmentRepository appointments;
+    @Mock
+    private InvoiceRepository invoices;
+    @Mock
+    private LabOrderRepository labOrders;
+    @Mock
+    private PrescriptionRepository prescriptions;
 
     @InjectMocks
     private PatientService service;
@@ -75,5 +83,28 @@ class PatientServiceTest {
             .isInstanceOf(ResponseStatusException.class)
             .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
             .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void deleteRejectsPatientWithLinkedRecords() {
+        Patient existing = new Patient();
+        existing.id = 4L;
+        when(repository.findById(4L)).thenReturn(Optional.of(existing));
+        when(appointments.existsByPatientId(4L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.delete(4L))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void deleteRemovesUnreferencedPatient() {
+        Patient existing = new Patient();
+        existing.id = 5L;
+        when(repository.findById(5L)).thenReturn(Optional.of(existing));
+
+        service.delete(5L);
+        org.mockito.Mockito.verify(repository).delete(existing);
     }
 }
