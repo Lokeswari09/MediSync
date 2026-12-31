@@ -78,6 +78,23 @@ public class InvoiceService {
         return repository.save(invoice);
     }
 
+    /**
+     * Marks an unpaid invoice as void. Voiding an already-void invoice is idempotent,
+     * while paid invoices cannot be voided.
+     */
+    @Transactional
+    public Invoice voidInvoice(Long id) {
+        Invoice invoice = getById(id);
+        if (invoice.status == InvoiceStatus.PAID) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Paid invoices cannot be voided");
+        }
+        if (invoice.status == InvoiceStatus.VOID) {
+            return invoice;
+        }
+        invoice.status = InvoiceStatus.VOID;
+        return repository.save(invoice);
+    }
+
     @Transactional(readOnly = true)
     public Invoice getById(Long id) {
         return repository.findById(id)

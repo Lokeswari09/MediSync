@@ -82,4 +82,9 @@ public class InvoiceController {
     public Invoice pay(@PathVariable Long id) {
         return service.pay(id);
     }
+
+    @PostMapping("/{id}/void")
+    public Invoice voidInvoice(@PathVariable Long id) {
+        return service.voidInvoice(id);
+    }
 }
