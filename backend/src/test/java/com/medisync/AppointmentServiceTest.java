@@ -171,6 +171,29 @@ class AppointmentServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void rejectsUpdatingCompletedOrCancelledAppointment() {
+        Appointment completed = sample();
+        completed.id = 11L;
+        completed.status = AppointmentStatus.COMPLETED;
+        when(repository.findById(11L)).thenReturn(Optional.of(completed));
+
+        assertThatThrownBy(() -> service.update(11L, sample()))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+
+        Appointment cancelled = sample();
+        cancelled.id = 12L;
+        cancelled.status = AppointmentStatus.CANCELLED;
+        when(repository.findById(12L)).thenReturn(Optional.of(cancelled));
+
+        assertThatThrownBy(() -> service.update(12L, sample()))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;

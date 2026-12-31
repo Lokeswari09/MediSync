@@ -105,6 +105,11 @@ public class AppointmentService {
     @Transactional
     public Appointment update(Long id, Appointment input) {
         Appointment existing = getById(id);
+        if (existing.status == AppointmentStatus.COMPLETED
+                || existing.status == AppointmentStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Completed or cancelled appointments cannot be modified");
+        }
         validateReferencesAndStatus(input);
         ensureNoSchedulingConflict(input, id);
         existing.patientId = input.patientId;
