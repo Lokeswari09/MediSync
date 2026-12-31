@@ -60,6 +60,15 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Appointment> doctorSchedule(Long doctorId, LocalDate date, Pageable pageable) {
+        if (!doctors.existsById(doctorId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
+        }
+        return repository.findByDoctorIdAndScheduledAtBetween(
+            doctorId, date.atStartOfDay(), date.atTime(LocalTime.MAX), pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Appointment> byPatient(Long patientId, Pageable pageable) {
         if (!patients.existsById(patientId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");

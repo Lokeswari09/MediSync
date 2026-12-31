@@ -194,6 +194,17 @@ class AppointmentServiceTest {
             .isEqualTo(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void doctorScheduleRejectsUnknownDoctor() {
+        when(doctors.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.doctorSchedule(
+                99L, java.time.LocalDate.now(), org.springframework.data.domain.PageRequest.of(0, 10)))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     private Appointment sample() {
         Appointment appt = new Appointment();
         appt.patientId = 1L;
