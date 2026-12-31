@@ -25,9 +25,20 @@ class SecurityHeadersAndCorsTest {
     void allowsConfiguredOriginPreflight() throws Exception {
         mockMvc.perform(options("/api/patients")
                 .header(HttpHeaders.ORIGIN, "http://localhost:5173")
-                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "DELETE"))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+            .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"))
+            .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, org.hamcrest.Matchers.containsString("DELETE")));
+    }
+
+    @Test
+    void exposesDiagnosticAndDownloadHeadersOnCorsRequests() throws Exception {
+        mockMvc.perform(get("/api/health")
+                .header(HttpHeaders.ORIGIN, "http://localhost:5173"))
+            .andExpect(status().isOk())
+            .andExpect(header().string(
+                HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,
+                org.hamcrest.Matchers.containsString("X-Request-Id")));
     }
 
     @Test
