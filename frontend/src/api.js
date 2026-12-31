@@ -25,8 +25,13 @@ export async function request(auth,path,method='GET',body) {
   error.status=response.status;
   throw error;
  }
- return response.json();
+ if(response.status===204) return null;
+ const text=await response.text();
+ if(!text) return null;
+ try { return JSON.parse(text); }
+ catch { return text; }
 }
 export function filterRows(rows,query) {
- return rows.filter(row=>Object.values(row).some(value=>String(value??'').toLowerCase().includes(query.toLowerCase())));
+ const term=(query??'').toString().toLowerCase();
+ return rows.filter(row=>Object.values(row).some(value=>String(value??'').toLowerCase().includes(term)));
 }
