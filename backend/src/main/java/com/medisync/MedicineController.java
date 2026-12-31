@@ -48,6 +48,19 @@ public class MedicineController {
         return PageResponse.of(service.search(q, pageable));
     }
 
+    @GetMapping("/by-batch")
+    public PageResponse<Medicine> byBatch(
+            @RequestParam String batch,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        var pageable = PageRequests.of(
+            page, size, sort, direction,
+            Set.of("id", "name", "quantity", "expiryDate", "createdAt"), "id");
+        return PageResponse.of(service.byBatch(batch, pageable));
+    }
+
     @GetMapping("/low-stock")
     public PageResponse<Medicine> lowStock(
             @RequestParam(defaultValue = "10") int threshold,
