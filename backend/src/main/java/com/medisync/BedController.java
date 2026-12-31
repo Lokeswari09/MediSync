@@ -36,6 +36,11 @@ public class BedController {
         return service.summary();
     }
 
+    @GetMapping("/wards")
+    public List<WardBedSummary> wards() {
+        return service.wardSummaries();
+    }
+
     @GetMapping("/by-ward")
     public PageResponse<Bed> byWard(
             @RequestParam String ward,
