@@ -109,6 +109,11 @@ public class MedicineService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock adjustment cannot be zero");
         }
         Medicine medicine = getById(id);
+        if (delta < 0 && medicine.expiryDate != null
+                && medicine.expiryDate.isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Cannot dispense from an expired medicine batch");
+        }
         long next = (long) medicine.quantity + delta;
         if (next < 0) {
             throw new ResponseStatusException(
