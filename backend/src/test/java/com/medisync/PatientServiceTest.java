@@ -62,4 +62,18 @@ class PatientServiceTest {
             .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
             .isEqualTo(HttpStatus.CONFLICT);
     }
+
+    @Test
+    void createRejectsInvalidBloodGroup() {
+        Patient input = new Patient();
+        input.name = "Invalid Blood";
+        input.email = "valid@example.com";
+        input.phone = "555-0103";
+        input.bloodGroup = "XYZ";
+
+        assertThatThrownBy(() -> service.create(input))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
 }
