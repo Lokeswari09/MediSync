@@ -145,6 +145,20 @@ class BedServiceTest {
         org.mockito.Mockito.verify(repository).delete(available);
     }
 
+    @Test
+    void aggregatesWardBedSummaries() {
+        when(repository.countByWardAndStatus()).thenReturn(java.util.List.of(
+            new Object[] {"ICU", BedStatus.OCCUPIED, 3L},
+            new Object[] {"ICU", BedStatus.AVAILABLE, 1L},
+            new Object[] {"General", BedStatus.MAINTENANCE, 2L}
+        ));
+
+        var wards = service.wardSummaries();
+        assertThat(wards).hasSize(2);
+        assertThat(wards.get(0)).isEqualTo(new WardBedSummary("ICU", 4, 1, 3, 0));
+        assertThat(wards.get(1)).isEqualTo(new WardBedSummary("General", 2, 0, 0, 2));
+    }
+
     private static Bed sample() {
         Bed bed = new Bed();
         bed.ward = "General";

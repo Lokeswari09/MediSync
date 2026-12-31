@@ -54,6 +54,27 @@ public class BedService {
     }
 
     @Transactional(readOnly = true)
+    public List<WardBedSummary> wardSummaries() {
+        var counts = new java.util.LinkedHashMap<String, long[]>();
+        for (Object[] row : repository.countByWardAndStatus()) {
+            String ward = (String) row[0];
+            BedStatus status = (BedStatus) row[1];
+            long count = (Long) row[2];
+            long[] bucket = counts.computeIfAbsent(ward, ignored -> new long[3]);
+            bucket[status.ordinal()] += count;
+        }
+        return counts.entrySet().stream()
+            .map(entry -> {
+                long[] b = entry.getValue();
+                long avail = b[BedStatus.AVAILABLE.ordinal()];
+                long occ = b[BedStatus.OCCUPIED.ordinal()];
+                long maint = b[BedStatus.MAINTENANCE.ordinal()];
+                return new WardBedSummary(entry.getKey(), avail + occ + maint, avail, occ, maint);
+            })
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
     public Bed getById(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bed not found"));
