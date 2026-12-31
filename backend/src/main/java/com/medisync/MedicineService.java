@@ -38,6 +38,14 @@ public class MedicineService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Medicine> byBatch(String batch, Pageable pageable) {
+        if (batch == null || batch.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Batch is required");
+        }
+        return repository.findByBatchIgnoreCase(batch.trim(), pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Medicine> lowStock(int threshold, Pageable pageable) {
         if (threshold < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Threshold cannot be negative");

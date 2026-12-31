@@ -135,6 +135,19 @@ class MedicineServiceTest {
         org.mockito.Mockito.verify(repository).delete(empty);
     }
 
+    @Test
+    void byBatchRejectsBlankInputAndTrimsQuery() {
+        var pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+        assertThatThrownBy(() -> service.byBatch("  ", pageable))
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        when(repository.findByBatchIgnoreCase("B-77", pageable))
+            .thenReturn(org.springframework.data.domain.Page.empty());
+        assertThat(service.byBatch(" B-77 ", pageable)).isEmpty();
+    }
+
     private static Medicine sample() {
         Medicine medicine = new Medicine();
         medicine.name = "Paracetamol";
