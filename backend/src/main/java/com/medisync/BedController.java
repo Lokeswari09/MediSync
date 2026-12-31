@@ -92,4 +92,10 @@ public class BedController {
     public Bed startMaintenance(@PathVariable Long id) {
         return service.startMaintenance(id);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }
