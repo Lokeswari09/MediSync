@@ -38,4 +38,13 @@ class ActuatorHealthTest {
         mockMvc.perform(get("/actuator/health/readiness"))
             .andExpect(status().isOk());
     }
+
+    @Test
+    void apiHealthIncludesDatabaseAndHeapMetrics() throws Exception {
+        mockMvc.perform(get("/api/health"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.database").value("UP"))
+            .andExpect(jsonPath("$.heapUsedMb").isNumber())
+            .andExpect(jsonPath("$.heapMaxMb").isNumber());
+    }
 }

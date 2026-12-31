@@ -40,7 +40,12 @@ public class HealthController {
         body.put("service", "medisync");
         body.put("version", version);
         body.put("database", databaseUp ? "UP" : "DOWN");
+        Runtime runtime = Runtime.getRuntime();
+        long heapUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024);
+        long heapMaxMb = runtime.maxMemory() / (1024 * 1024);
         body.put("uptimeSeconds", ManagementFactory.getRuntimeMXBean().getUptime() / 1000);
+        body.put("heapUsedMb", heapUsedMb);
+        body.put("heapMaxMb", heapMaxMb);
         body.put("timestamp", Instant.now().toString());
         return ResponseEntity
             .status(databaseUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
